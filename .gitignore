@@ -11,6 +11,7 @@ backend/.env.*
 
 # Local SQLite database binaries (rebuild via backend/he_database.md / seed)
 *.sqlite
+*.sqlite.*.tmp
 *.sqlite3
 *.db
 backend/data/*.sqlite

@@ -35,3 +35,31 @@
   5、创建 README.md、backend/he_interface.md、backend/he_database.md 与根目录一键启动脚本 start.bat（chcp 65001、切换至 backend 目录、执行 npm start 并附 pause）。
   ```
 - **产出与人工核对**：完成目录搭建、64 个本地静态素材分类迁入、后端 MVC 骨架与 `GET /api/health` 验证、Canvas 动画首页与 `start.bat` 编写，确认全项目无汉字文件名且未提交 `.env` 与 `node_modules/`。
+
+---
+
+## 记录 #3：数据库建表、持久化与校园种子数据初始化
+
+- **时间**：2026-12-10 15:16（北京时间）
+- **大模型**：GPT-6
+- **提示词全文**：
+
+```text
+请先完整阅读项目根目录的 AGENTS.md 和当前 backend/ 代码，严格遵守全部命名（he_ 前缀、全英文文件名）、文件头注释（大模型写你当前使用的模型名）和追加记录规则。
+
+本步骤完成数据库建表与种子数据初始化：
+1. 在 backend/config/he_db.js 中完善 sql.js 持久化封装，数据库文件读写路径从 backend/.env 的 DB_PATH（默认 ./data/he_meituan.sqlite）读取，提供查询、执行与自动落盘保存工具函数。
+2. 设计并自动初始化以下 6 张 SQLite 数据表（表名一律 he_ 开头，含主键与关联外键）：
+   - he_categories（分类表：id, name, icon, badge, sort_order, created_at）
+   - he_products（商品表：id, category_id, title, shop, tags, image, price, original_price, sales, rating, address, description, status, created_at）
+   - he_users（用户表：id, username, password_hash, salt, nickname, phone, email, role, coupon_claimed, created_at）
+   - he_cart（购物车表：id, user_id, product_id, qty, selected, created_at）
+   - he_orders（订单表：id, order_no, user_id, items_json, total_cents, status, remark, created_at）
+   - he_comments（评价表：id, product_id, user_id, rating, content, created_at）
+3. 为每张表写入至少 8 条真实的大连东软信息学院（软件园校区）美团校园生活业务测试数据（商品图片使用 frontend/images/ 下已有的真实本地文件名，如 pork.jpg、tea.jpg、mixuetea.jpg、lemon.jpg、triodrink.jpg、stirfry.jpg、pizza.jpg、hotpot.jpg、hotel.jpg、fruit.jpg、sushi.jpg、coffee.jpg）；he_users 中需包含至少 1 个管理员账号（role='admin'）和多个普通学生账号（密码使用 Node 内置 crypto.scrypt 加盐哈希，绝不明文存储）。
+4. 将完整建表 DDL 与全部测试数据 INSERT SQL 按执行顺序追加写入 backend/he_database.md，同时导出独立重建脚本 backend/data/he_schema.sql（确保仅凭该 SQL 文件即可在新环境完整重建数据库）。
+5. 将本次提示词追加写入根目录 heliangchen_prompt.md。
+6. 编写并运行验证脚本确认 6 张表记录数均 ≥ 8 且服务启动无报错，最后用 Conventional Commits 提交（如 feat(db): add SQLite schema, persistence and seed data）并推送到 origin main（切勿提交 .env 和 *.sqlite）。
+```
+
+- **产出与验收说明**：完成 sql.js 持久化、首次启动初始化、独立 SQL 重建及验证脚本。分类 8、商品 12、用户 9（1 管理员与 8 学生）、购物车 8、订单 10、评价 8。逐表比对独立 SQL 重建结果与服务数据，校验图片、订单金额、外键、自动落盘和重启。默认端口 8908 已有监听，验证时使用 18908，首次启动及重启的健康检查均返回 HTTP 200。
