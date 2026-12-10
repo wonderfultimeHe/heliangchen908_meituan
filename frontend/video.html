@@ -1,0 +1,49 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>校园探店短视频 - 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_video.js" defer></script>
+</head>
+<body>
+  <div class="he_video_shell">
+    <main class="he_video_stage" aria-label="校园短视频播放区">
+      <video class="he_video_player" src="/media/flower.mp4" muted loop playsinline preload="metadata" controls></video>
+
+      <header class="he_video_topbar">
+        <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
+        <div class="he_video_tabs" role="tablist" aria-label="视频频道">
+          <button type="button" class="he_video_tab he_video_tab_active" data-channel="0">推荐</button>
+          <button type="button" class="he_video_tab" data-channel="1">校园美食</button>
+          <button type="button" class="he_video_tab" data-channel="2">人气饮品</button>
+        </div>
+        <a class="he_chip_link" href="./list.html">逛逛</a>
+      </header>
+
+      <div class="he_video_reactions">
+        <button type="button" class="he_reaction_btn he_video_like_btn" aria-label="点赞视频">
+          <span>♥</span>
+          <small class="he_like_count">1261</small>
+        </button>
+        <button type="button" class="he_reaction_btn he_video_save_btn" aria-label="收藏视频">
+          <span>★</span>
+          <small class="he_save_text">收藏</small>
+        </button>
+        <button type="button" class="he_reaction_btn he_video_share_btn" aria-label="分享视频">
+          <span>➦</span>
+          <small>分享</small>
+        </button>
+      </div>
+
+      <section class="he_video_promo_card" aria-label="视频同款好店推荐"></section>
+    </main>
+  </div>
+
+  <nav class="he_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>

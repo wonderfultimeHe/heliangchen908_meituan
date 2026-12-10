@@ -171,3 +171,22 @@
 ```
 
 - **产出与验收说明**：完成 `he_common.js`、`home.html`/`he_home.js`、`list.html`/`he_list.js`、`detail.html`/`he_detail.js` 及 `heliangchen.css`、`index.html` 更新。静态检查全部 JS 语法、纯 class 无 ID 选择器、全英文命名与文件头署名通过；在临时库与 `18908` 端口下完成页面 HTTP 200 验证，并实测管理员改店铺/改名/改价、下架隐身（404）、重新上架后学生加购并精确结算下单全链路通过。
+
+
+---
+
+## 记录 #7：构建购物车、个人中心与校园短视频页面（阶段 3B）
+
+- **时间**：2026-12-10 16:28（北京时间）
+- **大模型**：Gemini
+- **提示词全文**：
+
+```text
+接续完成阶段 3B 前台页面（cart.html、profile.html、video.html），继续共享 frontend/css/heliangchen.css 与 frontend/js/he_common.js，保持全 he_ 前缀、无 ID 选择器、全本地资源：
+1. frontend/cart.html 与 frontend/js/he_cart.js：实现按店铺分组渲染购物车、单选/店选/全选联动、数量步进加减、管理模式批量删除、已下架失效商品单独提示与移出、领券，以及填写备注后调用 POST /api/orders 事务下单结算。
+2. frontend/profile.html 与 frontend/js/he_profile.js：实现游客与登录态切换（含管理员直达 admin.html 入口）、每日领券（POST /api/user/coupon）、我的订单（实时读取 GET /api/orders 明细与状态）、我的收藏与浏览记录选项卡管理。
+3. frontend/video.html 与 frontend/js/he_video.js：播放本地视频 /media/flower.mp4，支持频道切换、点赞/收藏本地持久化、分享弹窗，以及底部悬浮卡片实时读取后端热卖商品并直达 detail.html?id=。
+4. 更新 frontend/index.html 激活 cart.html、video.html、profile.html 超链接入口，并执行静态与实时 HTTP 联调测试后提交推送 GitHub。
+```
+
+- **产出与验收说明**：完成 `cart.html`/`he_cart.js`、`profile.html`/`he_profile.js`、`video.html`/`he_video.js` 及 `heliangchen.css`、`index.html` 更新。全部 33 个 JS 文件语法通过，零 ID 选择器，零 CDN 外链，41 个源码文件均带署名注释；在临时库与 `18908` 端口下实测页面与本地视频返回 200，学生加购、全选、下单、订单查询与每日领券接口均验证通过。

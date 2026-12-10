@@ -1,0 +1,50 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>购物车 - 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_cart.js" defer></script>
+</head>
+<body>
+  <div class="he_mobile_shell he_cart_shell">
+    <header class="he_topbar">
+      <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
+      <h1 class="he_topbar_title">购物车</h1>
+      <button type="button" class="he_chip_link he_manage_btn">管理</button>
+    </header>
+
+    <section class="he_coupon_bar" aria-label="校园神券">
+      <img src="/images/coin3.png" alt="会员神券">
+      <div class="he_coupon_text">
+        <strong>免费领校园神券</strong>
+        <span>吃喝玩乐都能用 · 下单即享校园特惠</span>
+      </div>
+      <button type="button" class="he_coupon_btn">立即领取</button>
+    </section>
+
+    <main class="he_cart_main" aria-label="购物车商品列表"></main>
+
+    <footer class="he_mobile_footer">
+      何良辰 · 24001010908 | 支持店铺分组勾选、改数量与事务下单
+    </footer>
+  </div>
+
+  <div class="he_checkout_bar" hidden>
+    <button type="button" class="he_select_all_btn">
+      <span class="he_cart_check he_all_check" aria-hidden="true">✓</span>
+      <span>全选</span>
+    </button>
+    <div class="he_checkout_total">
+      合计：<strong class="he_price_now he_total_price">¥0</strong>
+    </div>
+    <button type="button" class="he_primary_btn he_checkout_submit">提交订单</button>
+  </div>
+
+  <nav class="he_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>

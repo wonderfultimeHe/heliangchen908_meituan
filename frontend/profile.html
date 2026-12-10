@@ -1,0 +1,48 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>个人中心 - 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_profile.js" defer></script>
+</head>
+<body>
+  <div class="he_mobile_shell">
+    <header class="he_topbar">
+      <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
+      <h1 class="he_topbar_title">个人中心（我的）</h1>
+      <a class="he_chip_link" href="./index.html">门户</a>
+    </header>
+
+    <section class="he_user_hero" aria-label="账号信息"></section>
+
+    <div class="he_admin_slot"></div>
+
+    <section class="he_vip_card" aria-label="校园会员与神券">
+      <div>
+        <strong>♛ 校园黄金会员</strong>
+        <span>软件园校区专享礼遇 · 每日可领神券</span>
+      </div>
+      <button type="button" class="he_primary_btn he_profile_coupon_btn">每日领券</button>
+    </section>
+
+    <div class="he_profile_tabs" role="tablist" aria-label="个人记录分类">
+      <button type="button" class="he_profile_tab he_profile_tab_active" role="tab" data-tab="orders">我的订单</button>
+      <button type="button" class="he_profile_tab" role="tab" data-tab="favorites">我的收藏</button>
+      <button type="button" class="he_profile_tab" role="tab" data-tab="history">浏览记录</button>
+    </div>
+
+    <main class="he_profile_panel" aria-label="个人记录明细"></main>
+
+    <footer class="he_mobile_footer">
+      何良辰 · 24001010908 | 订单数据读取自后端数据库，收藏与浏览记录存于本地
+    </footer>
+  </div>
+
+  <nav class="he_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>
