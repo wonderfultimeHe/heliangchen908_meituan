@@ -2205,3 +2205,316 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+
+/* ==========================================================================
+   阶段 4：美团风格登录/注册页与动画效果（无 ID 选择器，仅用 .he_ 类）
+   ========================================================================== */
+
+/* 动画 1（@keyframes）：美团袋鼠徽标呼吸悬浮动画，页面加载后持续触发，周期 3.2s ease-in-out */
+@keyframes he_badge_float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* 动画 2（@keyframes）：表单校验错误抖动提示动画，提交校验失败时触发，时长 0.36s ease-in-out */
+@keyframes he_shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20%,
+  60% {
+    transform: translateX(-5px);
+  }
+  40%,
+  80% {
+    transform: translateX(5px);
+  }
+}
+
+.he_shake {
+  animation: he_shake 0.36s ease-in-out;
+}
+
+.he_auth_shell {
+  max-width: 468px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: linear-gradient(180deg, #fff7c2 0%, #ffffff 30%);
+  box-shadow: 0 0 36px rgba(0, 0, 0, 0.08);
+  padding: 14px 18px 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.he_auth_topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.he_auth_brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+.he_auth_emblem {
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #ffe951 0%, #ffdc19 100%);
+  box-shadow: 0 8px 20px rgba(255, 210, 0, 0.36);
+  display: grid;
+  place-items: center;
+  animation: he_badge_float 3.2s ease-in-out infinite;
+}
+
+.he_auth_emblem img {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.he_auth_heading {
+  font-size: 22px;
+  font-weight: 700;
+  color: #1f2329;
+}
+
+.he_auth_sub {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.he_auth_card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 18px 16px;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+  border: 1px solid #f1f2f5;
+}
+
+.he_auth_form {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.he_auth_group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.he_auth_label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.he_auth_input_wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #fafafa;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.he_auth_input_wrap:focus-within {
+  border-color: #f59e0b;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(255, 220, 25, 0.26);
+}
+
+.he_auth_input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  height: 42px;
+  font-size: 14.5px;
+  color: #1f2329;
+}
+
+.he_eye_btn {
+  border: 0;
+  background: transparent;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.he_eye_btn:hover {
+  background: #f3f4f6;
+  color: #1f2329;
+}
+
+.he_field_msg {
+  font-size: 11.5px;
+  min-height: 16px;
+  color: #9ca3af;
+}
+
+.he_field_err {
+  color: #dc2626;
+}
+
+.he_field_ok {
+  color: #16a34a;
+}
+
+.he_captcha_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.he_captcha_canvas {
+  width: 124px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid #fde68a;
+  background: #fffbeb;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.he_captcha_refresh {
+  border: 0;
+  background: #f3f4f6;
+  color: #4b5563;
+  border-radius: 10px;
+  height: 44px;
+  padding: 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.he_agree_row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12px;
+  color: #6b7280;
+  cursor: pointer;
+  line-height: 1.45;
+}
+
+.he_agree_row input {
+  margin-top: 2px;
+  accent-color: #f59e0b;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* 动画 3（CSS transition）：美团黄主按钮交互过渡，hover/active 触发，时长 0.18s ease */
+.he_auth_submit {
+  width: 100%;
+  height: 46px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(95deg, #ffe838 0%, #ffd000 100%);
+  color: #1f2329;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 208, 0, 0.34);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.he_auth_submit:hover {
+  filter: brightness(0.97);
+}
+
+.he_auth_submit:active {
+  transform: scale(0.985);
+}
+
+.he_auth_submit:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.he_auth_links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  color: #4b5563;
+  margin-top: 12px;
+}
+
+.he_auth_links a {
+  color: #b45309;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.he_demo_box {
+  background: #fffdf2;
+  border: 1px dashed #facc15;
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #4b5563;
+}
+
+.he_demo_btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.he_demo_pill {
+  flex: 1 1 130px;
+  border: 1px solid #fde047;
+  background: #ffffff;
+  color: #1f2329;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.he_demo_pill:hover {
+  background: #fef9c3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .he_auth_emblem,
+  .he_shake {
+    animation: none;
+  }
+  .he_auth_input_wrap,
+  .he_auth_submit {
+    transition: none;
+  }
+}

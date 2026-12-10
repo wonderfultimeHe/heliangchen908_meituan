@@ -190,3 +190,22 @@
 ```
 
 - **产出与验收说明**：完成 `cart.html`/`he_cart.js`、`profile.html`/`he_profile.js`、`video.html`/`he_video.js` 及 `heliangchen.css`、`index.html` 更新。全部 33 个 JS 文件语法通过，零 ID 选择器，零 CDN 外链，41 个源码文件均带署名注释；在临时库与 `18908` 端口下实测页面与本地视频返回 200，学生加购、全选、下单、订单查询与每日领券接口均验证通过。
+
+
+---
+
+## 记录 #8：美团风格登录页、注册页、Canvas 验证码与表单校验动画（阶段 4）
+
+- **时间**：2026-12-10 16:38（北京时间）
+- **大模型**：Gemini
+- **提示词全文**：
+
+```text
+接续完成阶段 4（美团风格登录页与注册页），保持 AGENTS.md 全 he_ 前缀、无 ID 选择器、全本地资源与文件头署名规范：
+1. 在 frontend/css/heliangchen.css 追加美团风格登录/注册样式（明黄渐变顶部、袋鼠圆角徽标悬浮呼吸 @keyframes he_badge_float、错误抖动 @keyframes he_shake、美团黄圆角全宽提交按钮 transition 动效），并在注释中标注动画触发条件、时长与缓动函数。
+2. 新建 frontend/js/he_auth.js：共用认证脚本，实现 Canvas 实时绘制带干扰线/噪点/旋转字形的 4 位图形验证码、点击刷新、密码显隐切换、用户名/密码/确认密码/昵称/手机号/邮箱正则实时校验、演示账号快捷填入、登录态 Token 写入 localStorage 与安全跳转。
+3. 新建美团风格的 frontend/login.html 与 frontend/register.html（独立页面，前台页数达到 9 页），失败自动刷新一次性验证码并清晰提示。
+4. 在 frontend/index.html 中将 login.html 与 register.html 激活为真实超链接，完成全链路注册登录验证后提交推送 GitHub。
+```
+
+- **产出与验收说明**：完成美团风格 `login.html`、`register.html`、`he_auth.js` 及 `heliangchen.css` 动画/样式追加与 `index.html` 更新（前台页面总数达 9 页）。34 个 JS 文件语法通过，44 个源码文件署名与全英文命名检查通过；在临时库与 `18908` 端口下实测页面 HTTP 200 及完整验证码 → 注册（含/不含可选联系方式、重复账号 409 拦截）→ 登录拿 Token → 带 Token 访问 `/api/user/profile` 返回 200 → 错密返回 401 全链路通过。

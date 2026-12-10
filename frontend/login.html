@@ -1,0 +1,86 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录 - 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_auth.js" defer></script>
+</head>
+<body data-he-page="login">
+  <div class="he_auth_shell">
+    <header class="he_auth_topbar">
+      <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
+      <a class="he_chip_link" href="./index.html">导航门户</a>
+    </header>
+
+    <section class="he_auth_brand">
+      <div class="he_auth_emblem">
+        <img src="/images/kangaroo.png" alt="美团校园徽标">
+      </div>
+      <h1 class="he_auth_heading">欢迎登录美团</h1>
+      <p class="he_auth_sub">大连东软信息学院（软件园校区） · 校园生活服务</p>
+    </section>
+
+    <main class="he_auth_card">
+      <form class="he_auth_form" novalidate>
+        <div class="he_auth_group">
+          <label class="he_auth_label">账号</label>
+          <div class="he_auth_input_wrap">
+            <input class="he_auth_input" name="username" type="text" autocomplete="username" placeholder="请输入 3-20 位用户名" required>
+          </div>
+          <span class="he_field_msg" data-msg-for="username"></span>
+        </div>
+
+        <div class="he_auth_group">
+          <label class="he_auth_label">密码</label>
+          <div class="he_auth_input_wrap">
+            <input class="he_auth_input" name="password" type="password" autocomplete="current-password" placeholder="请输入至少 6 位密码" required>
+            <button type="button" class="he_eye_btn">显示</button>
+          </div>
+          <span class="he_field_msg" data-msg-for="password"></span>
+        </div>
+
+        <div class="he_auth_group">
+          <label class="he_auth_label">图形验证码</label>
+          <div class="he_captcha_row">
+            <div class="he_auth_input_wrap" style="flex:1;">
+              <input class="he_auth_input" name="captchaCode" type="text" maxlength="4" autocomplete="off" placeholder="输入右侧 4 位验证码" required>
+            </div>
+            <canvas class="he_captcha_canvas" width="124" height="44" aria-label="图形验证码，点击刷新"></canvas>
+            <button type="button" class="he_captcha_refresh">换一张</button>
+          </div>
+          <span class="he_field_msg" data-msg-for="captchaCode"></span>
+        </div>
+
+        <label class="he_agree_row">
+          <input type="checkbox" name="agree" checked>
+          <span>我已阅读并同意美团校园课程演示《用户服务协议》与本地数据存储说明</span>
+        </label>
+
+        <button type="submit" class="he_auth_submit">登 录</button>
+      </form>
+
+      <div class="he_auth_links">
+        <a href="./home.html">先逛逛校园首页</a>
+        <a href="./register.html">还没有账号？立即注册 ›</a>
+      </div>
+    </main>
+
+    <section class="he_demo_box" aria-label="演示账号快捷填充">
+      <strong>课程答辩演示账号（点击快速填入）：</strong>
+      <div class="he_demo_btns">
+        <button type="button" class="he_demo_pill" data-demo="student">学生账号：he_student01</button>
+        <button type="button" class="he_demo_pill" data-demo="admin">管理员账号：he_admin</button>
+      </div>
+    </section>
+
+    <footer class="he_mobile_footer">
+      何良辰 · 24001010908 | scrypt 加盐校验 · HMAC-SHA256 Token 保活
+    </footer>
+  </div>
+</body>
+</html>
