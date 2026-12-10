@@ -85,3 +85,16 @@ npm install
 5. **阶段 5**：小团 AI 智能推荐页（后端代理接入大模型 API）。
 6. **阶段 6**：后台管理系统与本地 ECharts 数据仪表盘（4 实体 CRUD + 搜索 + 分页 + 401 鉴权拦截）。
 7. **阶段 7**：多浏览器兼容性测试、文档收尾与提交物打包。
+
+## 五、答辩演示账号与鉴权验证
+
+| 角色 | 用户名 | 课程演示密码 |
+| --- | --- | --- |
+| 管理员 | `he_admin` | `CampusAdmin-908` |
+| 普通学生 | `he_student01` | `CampusStudent-908` |
+
+首次启动前，在 `backend/.env` 为 `JWT_SECRET` 设置独立的随机值。可在本机执行 `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` 生成。上述公开账号供课程答辩使用。
+
+登录时先请求 `GET /api/user/captcha`，再将返回的 `captchaId` 与输入的四位 `captchaCode` 一起提交给 `POST /api/user/login`。验证码有效期为 5 分钟，每次尝试后需重新获取。登录成功后，使用 `Authorization: Bearer <token>` 访问资料与领券接口，Token 有效期为 24 小时。
+
+在项目根目录执行 `node backend/he_verify_auth.js` 可运行验收。脚本自动分配本机端口，使用独立的临时数据库和签名密钥。

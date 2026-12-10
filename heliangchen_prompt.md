@@ -63,3 +63,39 @@
 ```
 
 - **产出与验收说明**：完成 sql.js 持久化、首次启动初始化、独立 SQL 重建及验证脚本。分类 8、商品 12、用户 9（1 管理员与 8 学生）、购物车 8、订单 10、评价 8。逐表比对独立 SQL 重建结果与服务数据，校验图片、订单金额、外键、自动落盘和重启。默认端口 8908 已有监听，验证时使用 18908，首次启动及重启的健康检查均返回 HTTP 200。
+
+---
+
+## 记录 #4：登录注册、一次性验证码与权限中间件
+
+- **时间**：2026-12-10 15:29（北京时间）
+- **大模型**：GPT-6
+- **提示词全文**：
+
+```text
+请先阅读 AGENTS.md、backend/config/he_db.js、backend/data/he_schema.sql 与 backend/app.js，严格遵守 he_ 命名、文件头署名注释（大模型写你当前使用的模型名）、统一响应格式 { code, msg, data } 和追加记录规则。
+
+本步骤完成登录注册、验证码与 401 鉴权中间件：
+1. 密码加密与演示账号对齐：
+   - 沿用 he_schema.sql 中的约定：salt 为 16 字节随机十六进制字符串（长度 32），使用 Node 内置 crypto.scrypt 将密码与存储的 salt 字符串直接计算 64 字节十六进制哈希（长度 128），比对时使用 crypto.timingSafeEqual；
+   - 确认并统一 he_users 种子账号中至少 1 个管理员账号（he_admin）和 1 个普通学生账号（he_student01）的已知测试密码（如原哈希无对应明文记录，请用固定演示密码重新生成 scrypt 哈希，同步更新 backend/data/he_schema.sql，并在 backend/he_database.md 追加对应 UPDATE SQL，同时把答辩演示账号与密码写入 README.md）。
+2. 新增图形验证码接口 GET /api/user/captcha：
+   - 后端生成 4 位易读验证码文本与唯一 captchaId（内存中保存，5 分钟过期，校验一次即失效）；
+   - 返回 { captchaId, codeText, expiresIn }（便于前端用 Canvas 绘制带干扰线和扭曲字符的图形验证码），同时服务端保存真实验证码并在登录、注册时强制校验。
+3. 新增注册接口 POST /api/user/register：
+   - 校验字段：username（3-20 位字母数字下划线且唯一）、password（≥6 位）、nickname、phone（如传需符合 11 位手机号正则）、email（如传需符合邮箱正则）、captchaId 与 captchaCode；
+   - 校验通过后按上述 scrypt 规则加密存储到 he_users（role 默认 'student'），通过 he_query / he_execute 落盘，返回脱敏用户信息（严禁返回 password_hash 与 salt）。
+4. 新增登录接口 POST /api/user/login：
+   - 校验 username、password、captchaId 与 captchaCode；
+   - 校验通过后使用 backend/.env 中的 JWT_SECRET 签发带过期时间（如 24 小时）的 HMAC-SHA256 Token，返回 { token, user }（user 脱敏）。
+5. 新增鉴权中间件 backend/middlewares/he_authMiddleware.js：
+   - he_requireAuth：校验请求头 Authorization: Bearer <token>，无效或过期统一返回 HTTP 401 及 { code: 401, msg: "未登录或登录已过期", data: null }；校验通过后挂载 req.he_user；
+   - he_requireAdmin：在 he_requireAuth 基础上校验 role === 'admin'，非管理员返回 HTTP 403 及 { code: 403, msg: "需要管理员权限", data: null }。
+6. 新增受保护接口：
+   - GET /api/user/profile（需 he_requireAuth）：返回当前登录用户的最新脱敏资料；
+   - POST /api/user/coupon（需 he_requireAuth）：将当前用户 coupon_claimed 更新为 1 并持久化，返回最新状态。
+7. 将本次新增接口完整追加写入 backend/he_interface.md；将本次提示词完整追加写入根目录 heliangchen_prompt.md。
+8. 编写验证脚本（使用临时数据库和临时端口）自动实测：获取验证码 → 注册新用户 → 重复用户名拦截 → 验证码错误拦截 → 登录拿 Token → 无 Token 访问 /api/user/profile 返回 401 → 带 Token 访问 /api/user/profile 与 /api/user/coupon 返回 200 → 演示账号 he_admin / he_student01 登录成功。验证全部通过后按 Conventional Commits 提交（如 feat(auth): add captcha, scrypt auth and token middleware）并推送到 origin main（严禁提交 .env 和 *.sqlite）。
+```
+
+- **产出与验收说明**：新增 5 个用户接口、401/403 中间件、HS256 Token 及演示账号版本 2 迁移。临时库与系统分配端口的 HTTP 验证通过，覆盖验证码单次校验与超时、字段校验、重复账号、登录、Token 过期、资料脱敏、角色鉴权、重复领券、落盘及两个演示账号登录。旧版数据库迁移、历史 SQL 重建与原数据库回归脚本均通过。

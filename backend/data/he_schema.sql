@@ -100,8 +100,8 @@ INSERT INTO he_products (id, category_id, title, shop, tags, image, price, origi
   (12, 8, '早八热拿铁', '研习咖啡', '["热饮","早餐"]', 'coffee.jpg', 12, 16, 188, 4.9, '软件园校区周边咖啡区', '双份浓缩加热牛奶，提供外带杯套。', 'active', '2026-11-26 01:00:00');
 
 INSERT INTO he_users (id, username, password_hash, salt, nickname, phone, email, role, coupon_claimed, created_at) VALUES
-  (1, 'he_admin', 'a634d871f088915ec75b2f4b6ce51c203ce03f989d9c0cc313bea3148848828ced0bd8f529e3ba02f22ddc4ad21ec54e16ee5f009f449ed9754b6a1aaa984ae6', '1bdf4eab711c2a01fef4c9066aa202b5', '园区值班管理员', NULL, 'he_admin@example.test', 'admin', 0, '2026-11-27 02:10:00'),
-  (2, 'he_student01', '2a38d11ce3dffb426b22dbe63aeb318a05a2f5554345e8a16c3d392dcd125cfa23809214ef183182a6acb36f9bd3b129c2df36776be75f57fb7be9d9fd99f81a', 'e209e7712484a79c91304a8409a48845', '早八拿铁', NULL, 'he_student01@example.test', 'student', 1, '2026-11-27 02:10:00'),
+  (1, 'he_admin', 'b4be63fe89f5c73e3430e9807e22720d0955a746e3e9e5f7e50a9a848a9c5fd88ad854da2be859a8e6a5eb0614ef79334e365d83ddda811cffbb838f2913da56', '895635e6d726400511e0a2b778c497cf', '园区值班管理员', NULL, 'he_admin@example.test', 'admin', 0, '2026-11-27 02:10:00'),
+  (2, 'he_student01', '3befaa978d89180e1c99c3e4ef88942e0766188aa3cd47d086aa3413673c553946870d2ebcb64ed8e6df781ad90d35fec862559697485e1120441f5f5fa6232b', '70fe1ecdce5a4bdf7562b4a03ccc84da', '早八拿铁', NULL, 'he_student01@example.test', 'student', 1, '2026-11-27 02:10:00'),
   (3, 'he_student02', '8aec5bc19542e75f93b5bd5729e121c7e1951ced4badf9dbb6192d60e8f4c7c9b337517c1fa0f9d5f89681a292f2530b1c630eefae3bb24dd733a4553e8a8b19', 'de9056f47586b879b9114ec58cfc3eca', '图书馆常客', NULL, 'he_student02@example.test', 'student', 0, '2026-11-27 02:10:00'),
   (4, 'he_student03', '2c24aeb7b5a285b5f235848c6ed647137ab0fb63b352500656d1b886fefbb70bfef6d462232a9b571085f80490edd2c10be6a6233e8921fdc40b4877223e4c85', '169d45b5798f52720e09a7050412b68d', '跑团小林', NULL, 'he_student03@example.test', 'student', 1, '2026-11-27 02:10:00'),
   (5, 'he_student04', '58c00b1db95dffa9502d7298bb4982882b0b2f56fc6f9a1f57e9af455158a6ed9310872bdc3fab1351202ffa1a313e2e85178876b2bcd1b83547756c83b8406f', '041cc6cad7beed925f2dc94d99d5996f', '手作社阿宁', NULL, 'he_student04@example.test', 'student', 0, '2026-11-27 02:10:00'),
@@ -142,5 +142,5 @@ INSERT INTO he_comments (id, product_id, user_id, rating, content, created_at) V
   (7, 8, 8, 5, '番茄锅底味道好，两个人的菜量够。', '2026-12-07 09:35:00'),
   (8, 11, 9, 5, '紫菜卷装得整齐，午休拿回宿舍刚好。', '2026-12-08 09:35:00');
 
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 COMMIT;
