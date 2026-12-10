@@ -1,0 +1,18 @@
+{
+  "name": "he-meituan-campus-backend",
+  "version": "1.0.0",
+  "description": "Meituan mobile campus lifestyle service backend (Express + SQLite)",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "node --watch app.js"
+  },
+  "author": "何良辰 (24001010908)",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "sql.js": "^1.17.0"
+  }
+}

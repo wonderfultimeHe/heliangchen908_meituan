@@ -1,0 +1,406 @@
+/**
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ */
+@font-face {
+  font-family: "HeNavigationIcons";
+  src: url("/fonts/lucide-nav.woff2") format("woff2");
+  font-display: swap;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  min-height: 100%;
+  overflow-x: hidden;
+  font-family: "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+  color: #1f2329;
+  background: linear-gradient(160deg, #fffdf4 0%, #fff8dc 45%, #f7f8fa 100%);
+  line-height: 1.6;
+}
+
+.he_canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.he_page_shell {
+  position: relative;
+  z-index: 1;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.he_header {
+  background: linear-gradient(125deg, #ffe951 0%, #ffdc19 65%, #ffd000 100%);
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 12px 32px rgba(255, 200, 0, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.he_brand_box {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.he_brand_logo {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: #ffffff;
+  padding: 6px;
+  object-fit: contain;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
+}
+
+.he_brand_text {
+  min-width: 0;
+}
+
+.he_badge_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.he_tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: rgba(31, 35, 41, 0.08);
+  color: #2b2100;
+}
+
+.he_tag_primary {
+  background: #1f2329;
+  color: #ffdc19;
+}
+
+.he_title {
+  font-size: clamp(20px, 3.4vw, 28px);
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.3;
+}
+
+.he_subtitle {
+  font-size: 14px;
+  color: #4a3f15;
+  margin-top: 4px;
+}
+
+.he_status_panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(8px);
+  border-radius: 14px;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+}
+
+.he_status_row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.he_status_dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #d97706;
+  flex-shrink: 0;
+  animation: he_pulse 1.8s infinite;
+}
+
+.he_status_dot_ok {
+  background: #16a34a;
+}
+
+.he_status_dot_err {
+  background: #dc2626;
+}
+
+.he_status_meta {
+  font-size: 12px;
+  color: #555e6b;
+}
+
+@keyframes he_pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 0.65;
+  }
+}
+
+.he_card {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(8px);
+  border-radius: 18px;
+  padding: 22px;
+  border: 1px solid rgba(240, 224, 160, 0.55);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+}
+
+.he_section_head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.he_section_title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #1f2329;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.he_section_hint {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.he_info_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 12px;
+}
+
+.he_info_item {
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.he_info_label {
+  display: block;
+  font-size: 12px;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.he_info_value {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1f2329;
+  word-break: break-word;
+}
+
+.he_nav_grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.he_nav_card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: inherit;
+  background: #ffffff;
+  border: 1px solid #eceef2;
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.he_nav_card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(255, 200, 0, 0.2);
+  border-color: #ffdc19;
+}
+
+.he_nav_active {
+  background: linear-gradient(145deg, #fffdf0 0%, #fff7cc 100%);
+  border-color: #facc15;
+}
+
+.he_nav_planned {
+  background: #fafbfc;
+  border-style: dashed;
+  border-color: #d7dce4;
+  cursor: default;
+}
+
+.he_nav_planned:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: #d7dce4;
+}
+
+.he_nav_icon_wrap {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff7d6;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.he_nav_icon_wrap img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.he_glyph {
+  font-family: "HeNavigationIcons";
+  font-size: 22px;
+  line-height: 1;
+  color: #b45309;
+  font-style: normal;
+}
+
+.he_nav_body {
+  min-width: 0;
+  flex: 1;
+}
+
+.he_nav_title_row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.he_nav_name {
+  font-size: 15px;
+  font-weight: 700;
+  color: #1f2329;
+}
+
+.he_pill_ready {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.he_pill_plan {
+  font-size: 11px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.he_nav_desc {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+
+.he_showcase_row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.he_mini_photo_chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #fffdf5;
+  border: 1px solid #f5e6b3;
+  border-radius: 12px;
+  padding: 8px 12px;
+  flex: 1 1 180px;
+}
+
+.he_mini_photo_chip img {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.he_mini_photo_chip strong {
+  display: block;
+  font-size: 13px;
+  color: #1f2329;
+}
+
+.he_mini_photo_chip span {
+  font-size: 12px;
+  color: #7c6f46;
+}
+
+.he_footer {
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+  padding: 8px 0;
+}
+
+@media (max-width: 600px) {
+  .he_page_shell {
+    padding: 14px 12px 28px;
+  }
+  .he_header {
+    padding: 18px 16px;
+  }
+  .he_status_panel {
+    width: 100%;
+  }
+  .he_card {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .he_status_dot {
+    animation: none;
+  }
+  .he_nav_card {
+    transition: none;
+  }
+}

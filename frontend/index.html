@@ -1,0 +1,237 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美团手机端校园生活服务网站 - 项目导航首页</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_index.js" defer></script>
+</head>
+<body>
+  <canvas class="he_canvas" aria-hidden="true"></canvas>
+
+  <div class="he_page_shell">
+    <header class="he_header">
+      <div class="he_brand_box">
+        <img class="he_brand_logo" src="/images/xiaotuan.png" alt="美团校园生活标志">
+        <div class="he_brand_text">
+          <div class="he_badge_row">
+            <span class="he_tag he_tag_primary">高级网页设计 I · 三级项目</span>
+            <span class="he_tag">项目类别：模仿（校园场景 + AI 扩展）</span>
+          </div>
+          <h1 class="he_title">美团手机端校园生活服务网站</h1>
+          <p class="he_subtitle">大连东软信息学院（软件园校区）全栈项目初始化导航门户</p>
+        </div>
+      </div>
+
+      <aside class="he_status_panel" aria-live="polite">
+        <div class="he_status_row">
+          <span class="he_status_dot" aria-hidden="true"></span>
+          <span class="he_status_text">正在连接本地后端...</span>
+        </div>
+        <span class="he_status_meta">接口地址：GET /api/health</span>
+      </aside>
+    </header>
+
+    <section class="he_card">
+      <div class="he_section_head">
+        <h2 class="he_section_title">
+          <i class="he_glyph" aria-hidden="true">&#xe0f8;</i>
+          项目基本信息
+        </h2>
+        <span class="he_section_hint">基于 AGENTS.md 规范搭建 · Node.js + Express + SQLite</span>
+      </div>
+      <div class="he_info_grid">
+        <div class="he_info_item">
+          <span class="he_info_label">学生姓名</span>
+          <strong class="he_info_value">何良辰</strong>
+        </div>
+        <div class="he_info_item">
+          <span class="he_info_label">学号 / 班级</span>
+          <strong class="he_info_value">24001010908 · 24009</strong>
+        </div>
+        <div class="he_info_item">
+          <span class="he_info_label">项目名称</span>
+          <strong class="he_info_value">美团手机端校园生活服务网站</strong>
+        </div>
+        <div class="he_info_item">
+          <span class="he_info_label">项目类别与技术路径</span>
+          <strong class="he_info_value">模仿 · 路径 A（Express + SQLite · 8908 端口）</strong>
+        </div>
+      </div>
+    </section>
+
+    <main class="he_card">
+      <div class="he_section_head">
+        <h2 class="he_section_title">
+          <i class="he_glyph" aria-hidden="true">&#xe07c;</i>
+          页面链接导航（阶段 1 已就绪 &amp; 后续规划）
+        </h2>
+        <span class="he_section_hint">每完成一个新页面将同步在此追加真实入口链接</span>
+      </div>
+
+      <nav class="he_nav_grid" aria-label="项目页面导航">
+        <a class="he_nav_card he_nav_active" href="./index.html">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/waimai.png" alt="项目门户首页">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">项目门户首页</span>
+              <span class="he_pill_ready">已上线</span>
+            </div>
+            <p class="he_nav_desc">index.html · 含 Canvas 粒子动画、项目署名与全站页面入口。</p>
+          </div>
+        </a>
+
+        <a class="he_nav_card" href="/api/health" target="_blank" rel="noopener">
+          <span class="he_nav_icon_wrap">
+            <i class="he_glyph" aria-hidden="true">&#xe4fa;</i>
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">健康检查接口</span>
+              <span class="he_pill_ready">GET JSON</span>
+            </div>
+            <p class="he_nav_desc">/api/health · 校验 Express 服务与 SQLite 数据库引擎版本。</p>
+          </div>
+        </a>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/kangaroo.png" alt="美团手机首页">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">校园美团首页</span>
+              <span class="he_pill_plan">阶段 3</span>
+            </div>
+            <p class="he_nav_desc">home.html · 15 宫格分类、特价团、轮播推荐与滚动监听。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/ticket.png" alt="分类与搜索列表">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">栏目与搜索列表</span>
+              <span class="he_pill_plan">阶段 3</span>
+            </div>
+            <p class="he_nav_desc">list.html · 分类 Tab 切换、关键词过滤与分页数据渲染。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <i class="he_glyph" aria-hidden="true">&#xe15f;</i>
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">购物车与结算</span>
+              <span class="he_pill_plan">阶段 3</span>
+            </div>
+            <p class="he_nav_desc">cart.html · 按店分组勾选、数量加减与本地订单生成。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <i class="he_glyph" aria-hidden="true">&#xe485;</i>
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">校园短视频页</span>
+              <span class="he_pill_plan">阶段 3</span>
+            </div>
+            <p class="he_nav_desc">video.html · 本地视频播放、互动点赞与动态展示。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <i class="he_glyph" aria-hidden="true">&#xe167;</i>
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">个人中心与订单</span>
+              <span class="he_pill_plan">阶段 3</span>
+            </div>
+            <p class="he_nav_desc">profile.html · 会员权益、神券领取、历史订单与收藏管理。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/coin3.png" alt="登录与注册">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">登录与注册页</span>
+              <span class="he_pill_plan">阶段 4</span>
+            </div>
+            <p class="he_nav_desc">login.html / register.html · 表单校验、验证码与 Token 鉴权。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/xiaotuan.png" alt="小团智能助手">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">小团 AI 推荐助手</span>
+              <span class="he_pill_plan">阶段 5</span>
+            </div>
+            <p class="he_nav_desc">ai.html · 接入后端大模型代理，实现校园美食与领券智能问答。</p>
+          </div>
+        </div>
+
+        <div class="he_nav_card he_nav_planned" aria-disabled="true">
+          <span class="he_nav_icon_wrap">
+            <img src="/images/cutlery.png" alt="后台管理与图表">
+          </span>
+          <div class="he_nav_body">
+            <div class="he_nav_title_row">
+              <span class="he_nav_name">后台管理与仪表盘</span>
+              <span class="he_pill_plan">阶段 6</span>
+            </div>
+            <p class="he_nav_desc">admin.html · 401 鉴权拦截、多实体 CRUD 与本地 ECharts 统计图表。</p>
+          </div>
+        </div>
+      </nav>
+
+      <div class="he_showcase_row">
+        <div class="he_mini_photo_chip">
+          <img src="/images/pork.jpg" alt="老坛焖肉饭">
+          <div>
+            <strong>本地美食素材已迁移</strong>
+            <span>61 张本地图片/图标就绪</span>
+          </div>
+        </div>
+        <div class="he_mini_photo_chip">
+          <img src="/images/tea.jpg" alt="校园鲜奶茶饮">
+          <div>
+            <strong>字体与多媒体本地化</strong>
+            <span>woff2 字体图标与 mp4 已迁移</span>
+          </div>
+        </div>
+        <div class="he_mini_photo_chip">
+          <img src="/images/hotpot.jpg" alt="鲜切牛肉火锅">
+          <div>
+            <strong>无框架零 CDN</strong>
+            <span>纯原生 HTML5 / CSS3 / ES6+</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="he_footer">
+      何良辰（学号：24001010908 · 24009 班） | 大连东软信息学院《高级网页设计 I》三级项目初始化成果
+    </footer>
+  </div>
+</body>
+</html>
