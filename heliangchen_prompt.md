@@ -150,3 +150,24 @@
 ```
 
 - **产出与验收说明**：完成事务封装 `he_transaction`、30 个前后台与统计接口（`he_storeRoutes.js`、`he_adminRoutes.js`、`he_catalog.js`、`he_listing.js`、`he_orders.js`、`he_admin.js`、`he_stats.js`、`he_validation.js`）并追加写入 `backend/he_interface.md`。接手回归核对：全部 25 个后端 JS 文件语法与署名注释检查通过，全项目零中文文件名；`node he_verify_api.js`（7 项测试全部通过）、`node he_verify_auth.js`（1 项测试通过）、`PORT=18908 node he_verify_db.js`（6 张表重建与重启检查通过）均顺利通过。
+
+
+---
+
+## 记录 #6：构建公共前端与高保真动态首页、列表页及 URL 传参详情下单页（阶段 3A）
+
+- **时间**：2026-12-10 16:15（北京时间）
+- **大模型**：Gemini
+- **提示词全文**：
+
+```text
+接续完成阶段 3A 前台核心页面（全动态读取后端真实店铺、商品、上下架状态与价格，支持客户端下单），严格遵守 AGENTS.md 全英文命名、he_ 前缀、无 ID 选择器、无前端框架与无 CDN 规范：
+1. 在 frontend/css/heliangchen.css 追加移动端商城共用样式（粘性搜索、轮播动画、分类网格、特价团、双列推荐流、列表分页、详情操作栏、弹窗与返回顶部）。
+2. 新建公共脚本 frontend/js/he_common.js：封装统一 fetch 请求（自动附带 Bearer Token、console.log/console.error 日志、HTTP 401 自动提示并跳转 login.html）、本地图标字体底部 5 栏导航、滚动监听吸顶与回顶、Toast 与弹窗工具。
+3. 新建 frontend/home.html 与 frontend/js/he_home.js：100% 实时请求 /api/categories 与 /api/products 渲染校园分类、精选轮播图（自动播放+指示点+左右切换+滑动）、特价团、排序筛选与双列瀑布流及快捷加购，不写死任何假商品。
+4. 新建 frontend/list.html 与 frontend/js/he_list.js：支持 URL 参数解析、分类 Tab 切换、关键词防抖实时搜索与历史记录、多维排序与分页控件，并在后台修改店铺/价格/下架后实时同步。
+5. 新建 frontend/detail.html 与 frontend/js/he_detail.js：严格通过 location.search 解析 id 调用 /api/products/detail?id= 渲染店铺、地址、价格、评价与相关推荐（下架商品自动提示 404），支持收藏、评价提交、加入购物车及“立即下单”事务结算。
+6. 在 frontend/index.html 中激活 home.html 与 list.html 超链接入口（detail.html 按规范不加入首页入口）。
+```
+
+- **产出与验收说明**：完成 `he_common.js`、`home.html`/`he_home.js`、`list.html`/`he_list.js`、`detail.html`/`he_detail.js` 及 `heliangchen.css`、`index.html` 更新。静态检查全部 JS 语法、纯 class 无 ID 选择器、全英文命名与文件头署名通过；在临时库与 `18908` 端口下完成页面 HTTP 200 验证，并实测管理员改店铺/改名/改价、下架隐身（404）、重新上架后学生加购并精确结算下单全链路通过。

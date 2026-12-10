@@ -1,0 +1,64 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>美团校园首页 - 大连东软信息学院（软件园校区）</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_home.js" defer></script>
+</head>
+<body>
+  <div class="he_mobile_shell">
+    <header class="he_mt_top">
+      <div class="he_mt_placebar">
+        <button type="button" class="he_place_btn" aria-label="切换校园地址">
+          <img src="/images/i-map-pin.svg" alt="" width="15" height="15">
+          <span class="he_place_label">大连东软信息学院(软件园校区)</span>
+          <span aria-hidden="true">›</span>
+        </button>
+        <div class="he_top_actions">
+          <a class="he_chip_link" href="./index.html">导航门户</a>
+          <a class="he_chip_link he_user_badge" href="./login.html">登录</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="he_sticky_search">
+      <form class="he_search_form" role="search">
+        <input class="he_search_input" name="kw" type="search" placeholder="搜索校园美食、奶茶、店铺..." aria-label="搜索校园商品">
+        <button class="he_search_btn" type="submit">搜索</button>
+      </form>
+    </div>
+
+    <section class="he_cat_panel" aria-label="服务分类">
+      <div class="he_cat_grid"></div>
+    </section>
+
+    <section class="he_carousel" aria-label="校园精选轮播"></section>
+
+    <section class="he_deals_card" aria-label="天天特价团"></section>
+
+    <section class="he_section_bar">
+      <h2 class="he_section_bar_title">校园热卖推荐</h2>
+      <div class="he_sort_bar" role="group" aria-label="排序方式">
+        <button type="button" class="he_sort_chip he_sort_active" data-sort="default">综合</button>
+        <button type="button" class="he_sort_chip" data-sort="sales">销量</button>
+        <button type="button" class="he_sort_chip" data-sort="rating">好评</button>
+        <button type="button" class="he_sort_chip" data-sort="price_asc">低价</button>
+      </div>
+    </section>
+
+    <main class="he_feed_grid" aria-label="商品瀑布流"></main>
+
+    <footer class="he_mobile_footer">
+      何良辰 · 24001010908 | 数据实时同步自本地 SQLite 后端接口
+    </footer>
+  </div>
+
+  <button type="button" class="he_backtop_btn" aria-label="返回顶部">↑</button>
+  <nav class="he_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>
