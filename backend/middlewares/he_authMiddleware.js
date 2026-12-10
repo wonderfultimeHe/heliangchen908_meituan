@@ -8,7 +8,7 @@ const { he_findProfile } = require('../models/he_user');
 async function he_requireAuth(he_req, he_res, he_next) {
   const he_match = /^Bearer ([A-Za-z0-9._-]+)$/i.exec(he_req.get('Authorization') || '');
   const he_claims = he_match && he_verifyToken(he_match[1]);
-  const he_user = he_claims && await he_findProfile(he_claims.sub);
+  const he_user = he_claims && await he_findProfile(he_claims.sub, he_claims);
   if (!he_user || he_user.username !== he_claims.username) {
     return he_sendError(he_res, '未登录或登录已过期', 401, 401);
   }

@@ -2,6 +2,7 @@
  * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：GPT-6
  */
 const { he_query } = require('../config/he_db');
+const { he_matchesAccount } = require('../utils/he_credentials');
 
 function he_publicUser(he_user) {
   return {
@@ -16,12 +17,13 @@ function he_publicUser(he_user) {
   };
 }
 
-async function he_findProfile(he_id) {
+async function he_findProfile(he_id, he_claims) {
   const [he_user] = await he_query(
-    'SELECT id, username, nickname, phone, email, role, coupon_claimed, created_at FROM he_users WHERE id = ?',
+    'SELECT id, username, nickname, phone, email, role, coupon_claimed, created_at, salt FROM he_users WHERE id = ?',
     [he_id]
   );
-  return he_user && he_publicUser(he_user);
+  if (!he_user || (he_claims && !he_matchesAccount(he_claims, he_user))) return undefined;
+  return he_publicUser(he_user);
 }
 
 module.exports = { he_publicUser, he_findProfile };

@@ -99,3 +99,54 @@
 ```
 
 - **产出与验收说明**：新增 5 个用户接口、401/403 中间件、HS256 Token 及演示账号版本 2 迁移。临时库与系统分配端口的 HTTP 验证通过，覆盖验证码单次校验与超时、字段校验、重复账号、登录、Token 过期、资料脱敏、角色鉴权、重复领券、落盘及两个演示账号登录。旧版数据库迁移、历史 SQL 重建与原数据库回归脚本均通过。
+
+
+---
+
+## 记录 #5：前台核心业务接口、后台四实体 CRUD 与仪表盘统计接口
+
+- **时间**：2026-12-10 15:45（北京时间）
+- **大模型**：GPT-6（接口与模型实现） + Gemini（回归验收与提交）
+- **提示词全文**：
+
+```text
+请先阅读 AGENTS.md、backend/app.js、backend/config/he_db.js、backend/data/he_schema.sql、backend/middlewares/he_authMiddleware.js 和 backend/utils/he_credentials.js，严格遵守 MVC 分层、he_ 命名、文件头署名注释（大模型写你当前使用的模型名）、统一响应格式 { code, msg, data } 和追加记录规则。
+
+本步骤补齐全部前台业务接口、后台 4 实体 CRUD 及仪表盘统计接口：
+1. 数据库事务辅助（backend/config/he_db.js）：
+   - 在保留现有 he_query / he_execute 的基础上，补充原子事务执行封装（如 he_transaction），用于下单结算等需要多条写 SQL 同成功同回滚并单次落盘的场景。
+2. 前台公开与登录态业务接口：
+   - GET /api/categories：按 sort_order、id 升序返回全部分类（可附带各分类在售商品数量）。
+   - GET /api/products?page=1&size=10&category_id=&kw=&sort=：支持分类筛选、关键词搜索（title/shop/tags/description）、排序（default/sales/price_asc/price_desc/rating）与分页，返回 { total, page, size, list }（默认只返回 status='active' 的上架商品）。
+   - GET /api/products/search?kw=xxx&page=1&size=10：按关键词搜索并分页（与列表查询复用逻辑）。
+   - GET /api/products/detail?id=3 与 GET /api/products/:id（两种路径均支持）：返回单条完整商品详情，除列表基本字段外需包含所属分类名、店铺地址、完整描述、tags 解析数组、该商品的评价列表（关联用户昵称）以及同分类或高评分相关推荐商品（3-4 条）。
+   - POST /api/products/:id/comments（需 he_requireAuth）：提交商品评价（校验 rating 1-5、content 非空），写入 he_comments 并同步重算该商品平均 rating。
+   - 购物车接口（全部需 he_requireAuth，按 req.he_user.id 隔离）：
+     * GET /api/cart：返回当前用户的购物车列表（关联商品标题、店铺、图片、单价等）及选中商品汇总金额；
+     * POST /api/cart：加入购物车（若同一用户已存在该商品则累加 qty，校验商品存在且在售、qty 为正整数）；
+     * PUT /api/cart/:id：修改数量 qty 或选中状态 selected（支持批量全选接口 PUT /api/cart/select-all）；
+     * DELETE /api/cart/:id：删除单条购物车记录（仅限本人）。
+   - 订单接口（全部需 he_requireAuth，按 req.he_user.id 隔离）：
+     * GET /api/orders?page=1&size=10：查询当前登录用户订单列表（按时间倒序、解析 items_json）；
+     * POST /api/orders：按选中购物车项（或传入 cartIds）在事务中创建订单并删除对应购物车记录。注意金额换算：he_products.price 单位为元，写入 items_json 的 unit_cents 及订单 total_cents（单位为分）必须使用 Math.round(price * 100) 精确计算，严禁浮点误差。
+3. 后台管理接口（全部挂载在 /api/admin 下，统一使用 he_requireAdmin 鉴权：未登录返回 401，非管理员返回 403）：
+   - 必须覆盖 4 个实体，每个实体均具备列表（含 kw 搜索 + page/size 分页，返回 { total, page, size, list }）、新增、编辑、删除：
+     * 商品：GET/POST/PUT/DELETE /api/admin/products(/:id)
+     * 分类：GET/POST/PUT/DELETE /api/admin/categories(/:id)
+     * 用户：GET/POST/PUT/DELETE /api/admin/users(/:id)（新建或修改密码走现有 scrypt 加盐加密；响应一律脱敏不含 password_hash/salt；禁止管理员删除自己）
+     * 订单：GET/POST/PUT/DELETE /api/admin/orders(/:id)
+4. 后台仪表盘统计接口（需 he_requireAdmin）：
+   - GET /api/admin/stat/overview：完全由 SQL 聚合查询真实数据库生成（严禁写死），返回：
+     * summary：{ productCount, activeProductCount, categoryCount, userCount, orderCount, totalRevenueCents, commentCount }
+     * categoryStats：各分类名称及对应商品数量、总销量
+     * dailyOrderTrend：按日期聚合的订单数量与成交额（分），覆盖近 7 天或数据库最近订单日期序列
+     * orderStatusStats：各订单状态（pending/paid/completed/cancelled）数量分布
+     * ratingStats：商品评分或评价星级分布
+5. 追加文档：
+   - 将全部新增接口（路径、方法、鉴权要求、参数示例、JSON 响应示例、时间）追加写入 backend/he_interface.md；
+   - 如涉及表结构变更才追加 backend/he_database.md，无表变更则不改原表；
+   - 将本次提示词完整追加写入 heliangchen_prompt.md。
+6. 编写验证脚本（如 backend/he_verify_api.js，使用临时库和临时端口），覆盖：分类/商品分页搜索/详情+评价/购物车+事务下单（核对元转分精度）/未登录访问 /api/admin/* 返回 401/普通学生访问 /api/admin/* 返回 403/管理员 4 实体 CRUD+搜索+分页/统计接口真实汇总校验，并顺带跑通原有 he_verify_db.js 与 he_verify_auth.js。全部通过后按 Conventional Commits 提交（如 feat(api): add storefront, admin 4-entity CRUD and stats endpoints）并推送到 origin main（严禁提交 .env 和 *.sqlite）。
+```
+
+- **产出与验收说明**：完成事务封装 `he_transaction`、30 个前后台与统计接口（`he_storeRoutes.js`、`he_adminRoutes.js`、`he_catalog.js`、`he_listing.js`、`he_orders.js`、`he_admin.js`、`he_stats.js`、`he_validation.js`）并追加写入 `backend/he_interface.md`。接手回归核对：全部 25 个后端 JS 文件语法与署名注释检查通过，全项目零中文文件名；`node he_verify_api.js`（7 项测试全部通过）、`node he_verify_auth.js`（1 项测试通过）、`PORT=18908 node he_verify_db.js`（6 张表重建与重启检查通过）均顺利通过。

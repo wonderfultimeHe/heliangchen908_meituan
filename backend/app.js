@@ -7,6 +7,8 @@ const { he_config } = require('./config/he_env');
 const { he_initializeDatabase } = require('./config/he_db');
 const he_healthRoutes = require('./routes/he_healthRoutes');
 const he_userRoutes = require('./routes/he_userRoutes');
+const he_storeRoutes = require('./routes/he_storeRoutes');
+const he_adminRoutes = require('./routes/he_adminRoutes');
 const { he_sendError } = require('./utils/he_response');
 
 const he_app = he_express();
@@ -16,12 +18,26 @@ he_app.use(he_express.json());
 he_app.use(he_express.static(he_config.frontendDir));
 he_app.use('/api', he_healthRoutes);
 he_app.use('/api/user', he_userRoutes);
+he_app.use('/api/admin', he_adminRoutes);
+he_app.use('/api', he_storeRoutes);
 
 he_app.use('/api', (he_req, he_res) => {
   return he_sendError(he_res, '接口不存在', 404, 404);
 });
 
 he_app.use((he_error, he_req, he_res, he_next) => {
+  if (he_error.he_status) {
+    return he_sendError(he_res, he_error.message, he_error.he_status, he_error.he_status);
+  }
+  if (he_error.message.includes('FOREIGN KEY constraint failed')) {
+    return he_sendError(he_res, '关联记录不存在或该记录仍被其他业务引用', 400, 400);
+  }
+  if (he_error.message.startsWith('UNIQUE constraint failed')) {
+    return he_sendError(he_res, '唯一字段与已有记录重复', 409, 409);
+  }
+  if (he_error.message.startsWith('CHECK constraint failed')) {
+    return he_sendError(he_res, '字段值不满足业务约束，请检查价格或状态', 400, 400);
+  }
   if (he_error.type === 'entity.parse.failed') {
     return he_sendError(he_res, '请求体必须为有效 JSON', 400, 400);
   }

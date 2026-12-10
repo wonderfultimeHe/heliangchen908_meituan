@@ -27,9 +27,16 @@ function he_signature(he_input) {
 function he_issueToken(he_user) {
   const he_now = Math.floor(Date.now() / 1000);
   const he_claims = { sub: String(he_user.id), username: he_user.username, iat: he_now, exp: he_now + 86400 };
+  if (he_user.salt) he_claims.account = he_signature('account:' + he_user.salt);
   const he_payload = Buffer.from(JSON.stringify(he_claims)).toString('base64url');
   const he_input = `${he_header}.${he_payload}`;
   return `${he_input}.${he_signature(he_input)}`;
+}
+
+function he_matchesAccount(he_claims, he_row) {
+  if (he_claims.account !== undefined) return he_claims.account === he_signature('account:' + he_row.salt);
+  // 兼容前一阶段的 Token，且拒绝签发时间早于或与重建账号同秒的旧身份。
+  return he_claims.iat > Date.parse(he_row.created_at.replace(' ', 'T') + 'Z') / 1000;
 }
 
 function he_verifyToken(he_token) {
@@ -48,4 +55,4 @@ function he_verifyToken(he_token) {
   }
 }
 
-module.exports = { he_hashPassword, he_matchesPassword, he_issueToken, he_verifyToken };
+module.exports = { he_hashPassword, he_matchesPassword, he_issueToken, he_verifyToken, he_matchesAccount };

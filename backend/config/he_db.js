@@ -63,9 +63,7 @@ async function he_initializeDatabase() {
 }
 
 // 参数可使用位置占位符数组或命名参数对象，查询结果为按列名索引的对象数组。
-async function he_query(he_sql, he_params = []) {
-  const he_db = he_openDatabase(await he_getSqlModule());
-  he_db.run('PRAGMA query_only = ON');
+function he_readRows(he_db, he_sql, he_params = []) {
   let he_statement;
   try {
     he_statement = he_db.prepare(he_sql, he_params);
@@ -74,24 +72,58 @@ async function he_query(he_sql, he_params = []) {
     return he_rows;
   } finally {
     he_statement?.free();
+  }
+}
+
+async function he_query(he_sql, he_params = []) {
+  const he_db = he_openDatabase(await he_getSqlModule());
+  he_db.run('PRAGMA query_only = ON');
+  try {
+    return he_readRows(he_db, he_sql, he_params);
+  } finally {
     he_db.run('PRAGMA query_only = OFF');
   }
 }
 
-// 每次调用执行一条写语句。同步修改和保存，避免同一服务内多个请求交错写盘。
-async function he_execute(he_sql, he_params = []) {
+// 回调只使用当前作用域的同步查询/执行函数，不在事务中等待其他请求或 IO。
+async function he_transaction(he_work) {
   const he_db = he_openDatabase(await he_getSqlModule());
+  let he_active = true;
+  function he_guard() {
+    if (!he_active) throw new Error('事务已结束');
+  }
   try {
-    he_db.run(he_sql, he_params);
-    const he_changes = he_db.getRowsModified();
+    he_db.run('BEGIN IMMEDIATE');
+    const he_result = he_work({
+      he_query(he_sql, he_params) {
+        he_guard();
+        return he_readRows(he_db, he_sql, he_params);
+      },
+      he_execute(he_sql, he_params = []) {
+        he_guard();
+        he_db.run(he_sql, he_params);
+        return he_db.getRowsModified();
+      }
+    });
+    if (he_result && typeof he_result.then === 'function') {
+      Promise.resolve(he_result).catch(() => {});
+      throw new TypeError('事务回调必须同步执行');
+    }
+    he_db.run('COMMIT');
     he_saveDatabase(he_db);
-    return he_changes;
+    return he_result;
   } catch (he_error) {
     // 丢弃未成功落盘的内存状态，下次操作从最后一次成功的快照重新打开。
     he_db.close();
     he_database = undefined;
     throw he_error;
+  } finally {
+    he_active = false;
   }
+}
+
+function he_execute(he_sql, he_params = []) {
+  return he_transaction((he_tx) => he_tx.he_execute(he_sql, he_params));
 }
 
 async function he_getDbStatus() {
@@ -103,4 +135,4 @@ async function he_getDbStatus() {
   };
 }
 
-module.exports = { he_getSqlModule, he_initializeDatabase, he_query, he_execute, he_getDbStatus };
+module.exports = { he_getSqlModule, he_initializeDatabase, he_query, he_execute, he_transaction, he_getDbStatus };

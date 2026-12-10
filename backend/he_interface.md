@@ -238,3 +238,939 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
   "data": null
 }
 ```
+
+---
+
+## [阶段 2 · 2026-12-10] 校园前台业务、后台管理与仪表盘
+
+下列 30 个接口的修改时间均为 **2026-12-10**。登录或管理员接口使用请求头 `Authorization: Bearer <token>`。请求体使用 JSON。列表的 `page` 从 1 起，默认 `size=10`，最大 100；超出末页返回空数组。所有响应沿用 `{ code, msg, data }`。以下请求与响应来自独立验收库，演示请求中的密码用示例值表示。
+
+参数错误通常返回 400，身份无效返回 401，权限不足返回 403，记录不存在返回 404，唯一键冲突返回 409。例如：
+
+```json
+{"code":401,"msg":"未登录或登录已过期","data":null}
+```
+
+登录与资料接口延续上一节约定。新版登录 Token 与账号凭据绑定，管理员修改密码后，使用新版 Token 的会话需重新登录。删除后重建的同名账号拥有独立身份。
+
+### `GET /api/categories`
+
+**权限**　公开。按 sort_order、id 升序排列，product_count 统计该分类在售商品。无请求参数。
+
+**请求示例**　`GET /api/categories`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": [
+    {"id":1,"name":"校园简餐","icon":"rice.png","badge":"午市","sort_order":10,"created_at":"2026-11-25 00:00:00","product_count":2},
+    {"id":2,"name":"茶饮果饮","icon":"tea.jpg","badge":"人气","sort_order":20,"created_at":"2026-11-25 00:00:00","product_count":4},
+    {"id":3,"name":"现炒小馆","icon":"stirfry.jpg","badge":"","sort_order":30,"created_at":"2026-11-25 00:00:00","product_count":1},
+    {"id":4,"name":"西式快餐","icon":"pizza.jpg","badge":"拼单","sort_order":40,"created_at":"2026-11-25 00:00:00","product_count":1},
+    {"id":5,"name":"周末聚餐","icon":"hotpot.jpg","badge":"","sort_order":50,"created_at":"2026-11-25 00:00:00","product_count":1},
+    {"id":6,"name":"周边住宿","icon":"hotelicon.png","badge":"预约","sort_order":60,"created_at":"2026-11-25 00:00:00","product_count":1},
+    {"id":7,"name":"鲜果零食","icon":"fruit.jpg","badge":"当日","sort_order":70,"created_at":"2026-11-25 00:00:00","product_count":1},
+    {"id":8,"name":"咖啡烘焙","icon":"coffee.jpg","badge":"早八","sort_order":80,"created_at":"2026-11-25 00:00:00","product_count":1}
+  ]
+}
+```
+
+### `GET /api/products`
+
+**权限**　公开。仅列出上架商品。category_id 可选，kw 在标题、店铺、标签及描述内做字面子串搜索。sort 支持 default、sales、price_asc、price_desc、rating，同值按 id 升序。商品价格单位为元，tags 为数组。
+
+**请求示例**　`GET /api/products?page=2&size=1`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 12,
+    "page": 2,
+    "size": 1,
+    "list": [
+      {
+        "id": 2,
+        "category_id": 2,
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "tags": ["少冰","可选糖度"],
+        "image": "tea.jpg",
+        "price": 9.9,
+        "original_price": 13,
+        "sales": 152,
+        "rating": 4.7,
+        "address": "软件园路校园步行区",
+        "description": "茉莉茶底加鲜奶，可备注三分糖。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      }
+    ]
+  }
+}
+```
+
+### `GET /api/products/search`
+
+**权限**　公开。使用商品列表相同的分页、关键词、分类和排序参数。kw 为空时列出全部在售商品。
+
+**请求示例**　`GET /api/products/search?category_id=1&size=1&kw=锅包肉`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "page": 1,
+    "size": 1,
+    "list": [
+      {
+        "id": 1,
+        "category_id": 1,
+        "title": "锅包肉配米饭",
+        "shop": "园区家常饭堂",
+        "tags": ["午餐","酸甜"],
+        "image": "pork.jpg",
+        "price": 16.8,
+        "original_price": 21,
+        "sales": 217,
+        "rating": 4.8,
+        "address": "软件园校区食堂取餐区",
+        "description": "一份锅包肉配东北大米饭和当日小菜。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "校园简餐"
+      }
+    ]
+  }
+}
+```
+
+### `GET /api/products/detail`
+
+**权限**　公开。查询参数 id 为正整数。响应含分类名、地址、描述、标签、附昵称的评价，以及优先同分类再按评分排列的最多 4 件在售商品。商品不存在或下架返回 404。
+
+**请求示例**　`GET /api/products/detail?id=3`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 3,
+    "category_id": 2,
+    "title": "蜜雪冰城冰鲜柠檬水",
+    "shop": "蜜雪冰城（软件园商圈）",
+    "tags": ["冰饮","到店自取"],
+    "image": "mixuetea.jpg",
+    "price": 4,
+    "original_price": 5,
+    "sales": 308,
+    "rating": 4.8,
+    "address": "软件园路沿街自取点",
+    "description": "现捣柠檬搭配冰水，适合课间自取。",
+    "status": "active",
+    "created_at": "2026-11-26 01:00:00",
+    "category_name": "茶饮果饮",
+    "comments": [{"id":3,"product_id":3,"user_id":4,"rating":5,"content":"跑团结束过来取，柠檬水酸甜刚好。","created_at":"2026-12-03 09:35:00","nickname":"跑团小林"}],
+    "recommendations": [
+      {
+        "id": 2,
+        "category_id": 2,
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "tags": ["少冰","可选糖度"],
+        "image": "tea.jpg",
+        "price": 9.9,
+        "original_price": 13,
+        "sales": 152,
+        "rating": 4.7,
+        "address": "软件园路校园步行区",
+        "description": "茉莉茶底加鲜奶，可备注三分糖。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 5,
+        "category_id": 2,
+        "title": "社团活动三杯果饮",
+        "shop": "课后饮品社",
+        "tags": ["三杯装","社团拼单"],
+        "image": "triodrink.jpg",
+        "price": 24,
+        "original_price": 30,
+        "sales": 86,
+        "rating": 4.7,
+        "address": "软件园路校园步行区",
+        "description": "三种口味各一杯，提供提袋方便带回活动室。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 4,
+        "category_id": 2,
+        "title": "手打香水柠檬茶",
+        "shop": "园区柠檬站",
+        "tags": ["清爽","现打"],
+        "image": "lemon.jpg",
+        "price": 8.5,
+        "original_price": 11,
+        "sales": 129,
+        "rating": 4.6,
+        "address": "软件园校区周边饮品区",
+        "description": "香水柠檬配红茶，可选去冰。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 8,
+        "category_id": 5,
+        "title": "番茄小火锅双人套餐",
+        "shop": "园区小火锅",
+        "tags": ["到店","双人"],
+        "image": "hotpot.jpg",
+        "price": 68,
+        "original_price": 88,
+        "sales": 94,
+        "rating": 4.9,
+        "address": "软件园校区周边餐饮区",
+        "description": "番茄锅底配双人菜盘，适合周末同学聚餐。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "周末聚餐"
+      }
+    ]
+  }
+}
+```
+
+### `GET /api/products/:id`
+
+**权限**　公开。路径参数 id 为商品主键。响应内容与 /api/products/detail?id= 同一查询。
+
+**请求示例**　`GET /api/products/3`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 3,
+    "category_id": 2,
+    "title": "蜜雪冰城冰鲜柠檬水",
+    "shop": "蜜雪冰城（软件园商圈）",
+    "tags": ["冰饮","到店自取"],
+    "image": "mixuetea.jpg",
+    "price": 4,
+    "original_price": 5,
+    "sales": 308,
+    "rating": 4.8,
+    "address": "软件园路沿街自取点",
+    "description": "现捣柠檬搭配冰水，适合课间自取。",
+    "status": "active",
+    "created_at": "2026-11-26 01:00:00",
+    "category_name": "茶饮果饮",
+    "comments": [{"id":3,"product_id":3,"user_id":4,"rating":5,"content":"跑团结束过来取，柠檬水酸甜刚好。","created_at":"2026-12-03 09:35:00","nickname":"跑团小林"}],
+    "recommendations": [
+      {
+        "id": 2,
+        "category_id": 2,
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "tags": ["少冰","可选糖度"],
+        "image": "tea.jpg",
+        "price": 9.9,
+        "original_price": 13,
+        "sales": 152,
+        "rating": 4.7,
+        "address": "软件园路校园步行区",
+        "description": "茉莉茶底加鲜奶，可备注三分糖。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 5,
+        "category_id": 2,
+        "title": "社团活动三杯果饮",
+        "shop": "课后饮品社",
+        "tags": ["三杯装","社团拼单"],
+        "image": "triodrink.jpg",
+        "price": 24,
+        "original_price": 30,
+        "sales": 86,
+        "rating": 4.7,
+        "address": "软件园路校园步行区",
+        "description": "三种口味各一杯，提供提袋方便带回活动室。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 4,
+        "category_id": 2,
+        "title": "手打香水柠檬茶",
+        "shop": "园区柠檬站",
+        "tags": ["清爽","现打"],
+        "image": "lemon.jpg",
+        "price": 8.5,
+        "original_price": 11,
+        "sales": 129,
+        "rating": 4.6,
+        "address": "软件园校区周边饮品区",
+        "description": "香水柠檬配红茶，可选去冰。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "茶饮果饮"
+      },
+      {
+        "id": 8,
+        "category_id": 5,
+        "title": "番茄小火锅双人套餐",
+        "shop": "园区小火锅",
+        "tags": ["到店","双人"],
+        "image": "hotpot.jpg",
+        "price": 68,
+        "original_price": 88,
+        "sales": 94,
+        "rating": 4.9,
+        "address": "软件园校区周边餐饮区",
+        "description": "番茄锅底配双人菜盘，适合周末同学聚餐。",
+        "status": "active",
+        "created_at": "2026-11-26 01:00:00",
+        "category_name": "周末聚餐"
+      }
+    ]
+  }
+}
+```
+
+### `POST /api/products/:id/comments`
+
+**权限**　登录用户。路径 id 为在售商品主键。rating 为 1–5 的整数，content 为非空字符串。新增评价与更新平均评分在同一事务完成。
+
+**请求示例**　`POST /api/products/3/comments`
+
+```json
+{"rating":2,"content":"课后取餐评价"}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{"code":0,"msg":"ok","data":{"id":9,"product_id":3,"user_id":2,"rating":2,"content":"课后取餐评价","created_at":"2026-12-10 07:45:39","nickname":"早八拿铁"}}
+```
+
+### `GET /api/cart`
+
+**权限**　登录用户。仅返回本人购物车。selected_total_cents 为当前选中项合计（分），行内 price 为元，status 表示商品状态。
+
+**请求示例**　`GET /api/cart`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 10,
+        "user_id": 10,
+        "product_id": 2,
+        "qty": 1,
+        "selected": 0,
+        "created_at": "2026-12-10 07:45:40",
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "image": "tea.jpg",
+        "price": 9.9,
+        "status": "active"
+      },
+      {
+        "id": 9,
+        "user_id": 10,
+        "product_id": 13,
+        "qty": 3,
+        "selected": 0,
+        "created_at": "2026-12-10 07:45:40",
+        "title": "验收商品",
+        "shop": "验收店",
+        "image": "rice.png",
+        "price": 0.29,
+        "status": "active"
+      }
+    ],
+    "selected_total_cents": 0
+  }
+}
+```
+
+### `POST /api/cart`
+
+**权限**　登录用户。product_id 指向在售商品；qty 默认为 1，须为正整数。重复加入同一商品会累加数量。
+
+**请求示例**　`POST /api/cart`
+
+```json
+{"product_id":13,"qty":1}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 9,
+    "user_id": 10,
+    "product_id": 13,
+    "qty": 1,
+    "selected": 1,
+    "created_at": "2026-12-10 07:45:40",
+    "title": "验收商品",
+    "shop": "验收店",
+    "image": "rice.png",
+    "price": 0.29,
+    "status": "active"
+  }
+}
+```
+
+### `PUT /api/cart/:id`
+
+**权限**　登录用户。路径 id 为本人购物车条目主键。qty 与 selected 至少提供一项。selected 接受 0、1、false、true。其他用户的条目返回 404。
+
+**请求示例**　`PUT /api/cart/9`
+
+```json
+{"qty":4,"selected":1}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 9,
+    "user_id": 10,
+    "product_id": 13,
+    "qty": 4,
+    "selected": 1,
+    "created_at": "2026-12-10 07:45:40",
+    "title": "验收商品",
+    "shop": "验收店",
+    "image": "rice.png",
+    "price": 0.29,
+    "status": "active"
+  }
+}
+```
+
+### `PUT /api/cart/select-all`
+
+**权限**　登录用户。提交 selected，批量更新本人的全部购物车条目，updated 为匹配数。
+
+**请求示例**　`PUT /api/cart/select-all`
+
+```json
+{"selected":false}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"updated":2}}
+```
+
+### `DELETE /api/cart/:id`
+
+**权限**　登录用户。路径 id 为本人购物车条目主键，返回删除的 id；不存在或不属于本人返回 404。
+
+**请求示例**　`DELETE /api/cart/11`
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":11}}
+```
+
+### `GET /api/orders`
+
+**权限**　登录用户。支持 page、size。仅列出本人订单，按 created_at、id 倒序。items 是解析后的历史订单快照。
+
+**请求示例**　`GET /api/orders`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "page": 1,
+    "size": 10,
+    "list": [
+      {
+        "id": 11,
+        "order_no": "HEebe13ca4-a25d-4382-9f02-da1ec1dd74f8",
+        "user_id": 10,
+        "total_cents": 58,
+        "status": "paid",
+        "remark": "验收补单",
+        "created_at": "2026-12-10 07:45:40",
+        "username": "he_verify_user",
+        "items": [{"product_id":13,"title":"验收商品","qty":2,"unit_cents":29}]
+      }
+    ]
+  }
+}
+```
+
+### `POST /api/orders`
+
+**权限**　登录用户。默认结算本人所有选中项。也可提交 {"cartIds":[9,10],"remark":"分开打包"} 精确指定本人条目（含未勾选项）。空单、重复或无效 ID、已下架商品均拒绝整单。每件单价先 Math.round(price * 100) 转为分，再乘数量求和。订单初始状态 pending。
+
+**请求示例**　`POST /api/orders`
+
+```json
+{}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 12,
+    "order_no": "HE0b13848e-b328-497a-a9c6-a3d2aedbd378",
+    "user_id": 10,
+    "total_cents": 116,
+    "status": "pending",
+    "remark": "",
+    "created_at": "2026-12-10 07:45:40",
+    "items": [{"product_id":13,"title":"验收商品","qty":4,"unit_cents":29}]
+  }
+}
+```
+
+### `GET /api/admin/products`
+
+**权限**　管理员。与前台商品列表共用分页、搜索、分类与排序，结果包括下架商品。
+
+**请求示例**　`GET /api/admin/products?size=1&kw=验收商品`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "page": 1,
+    "size": 1,
+    "list": [
+      {
+        "id": 13,
+        "category_id": 9,
+        "title": "验收商品",
+        "shop": "验收店",
+        "tags": ["校内"],
+        "image": "rice.png",
+        "price": 0.29,
+        "original_price": 1,
+        "sales": 0,
+        "rating": 0,
+        "address": "",
+        "description": "",
+        "status": "inactive",
+        "created_at": "2026-12-10 07:45:39",
+        "category_name": "验收分类二"
+      }
+    ]
+  }
+}
+```
+
+### `POST /api/admin/products`
+
+**权限**　管理员。必填 title、shop、category_id、price。可选 original_price、sales、rating、tags、image、address、description、status。默认 original_price 等于 price，tags 为空数组，status 为 active。金额为非负数，最多两位小数，原价须大于等于售价。
+
+**请求示例**　`POST /api/admin/products`
+
+```json
+{"title":"验收商品","shop":"验收店","category_id":9,"price":0.29,"original_price":1,"tags":["校内"]}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 13,
+    "category_id": 9,
+    "title": "验收商品",
+    "shop": "验收店",
+    "tags": ["校内"],
+    "image": "rice.png",
+    "price": 0.29,
+    "original_price": 1,
+    "sales": 0,
+    "rating": 0,
+    "address": "",
+    "description": "",
+    "status": "active",
+    "created_at": "2026-12-10 07:45:39"
+  }
+}
+```
+
+### `PUT /api/admin/products/:id`
+
+**权限**　管理员。路径 id 为商品主键。可编辑新增时的业务字段，按提交字段更新；status 取 active 或 inactive。
+
+**请求示例**　`PUT /api/admin/products/13`
+
+```json
+{"status":"inactive"}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 13,
+    "category_id": 9,
+    "title": "验收商品",
+    "shop": "验收店",
+    "tags": ["校内"],
+    "image": "rice.png",
+    "price": 0.29,
+    "original_price": 1,
+    "sales": 0,
+    "rating": 0,
+    "address": "",
+    "description": "",
+    "status": "inactive",
+    "created_at": "2026-12-10 07:45:39"
+  }
+}
+```
+
+### `DELETE /api/admin/products/:id`
+
+**权限**　管理员。路径 id 为商品主键。有评价引用时返回 400；成功删除时按外键清理购物车项，历史订单中的商品快照保留。
+
+**请求示例**　`DELETE /api/admin/products/13`
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":13}}
+```
+
+### `GET /api/admin/categories`
+
+**权限**　管理员。按分类名、badge 搜索，按 sort_order、id 升序分页。
+
+**请求示例**　`GET /api/admin/categories?size=1&kw=验收分类二`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {"total":1,"page":1,"size":1,"list":[{"id":9,"name":"验收分类二","icon":"rice.png","badge":"","sort_order":0,"created_at":"2026-12-10 07:45:39"}]}
+}
+```
+
+### `POST /api/admin/categories`
+
+**权限**　管理员。name 必填且唯一，可指定 icon、badge、sort_order。默认 icon 为 rice.png，sort_order 为 0。
+
+**请求示例**　`POST /api/admin/categories`
+
+```json
+{"name":"验收分类","icon":"rice.png"}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{"code":0,"msg":"ok","data":{"id":9,"name":"验收分类","icon":"rice.png","badge":"","sort_order":0,"created_at":"2026-12-10 07:45:39"}}
+```
+
+### `PUT /api/admin/categories/:id`
+
+**权限**　管理员。路径 id 为分类主键，可更新 name、icon、badge 或 sort_order。
+
+**请求示例**　`PUT /api/admin/categories/9`
+
+```json
+{"name":"验收分类二"}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":9,"name":"验收分类二","icon":"rice.png","badge":"","sort_order":0,"created_at":"2026-12-10 07:45:39"}}
+```
+
+### `DELETE /api/admin/categories/:id`
+
+**权限**　管理员。删除指定分类。若仍有关联商品，返回 HTTP 400 及提示“该分类下仍有关联商品，请先调整商品分类”。
+
+**请求示例**　`DELETE /api/admin/categories/9`
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":9}}
+```
+
+### `GET /api/admin/users`
+
+**权限**　管理员。按用户名、昵称、联系方式或角色搜索分页。用户对象对联系方式做掩码，只返回公开字段。
+
+**请求示例**　`GET /api/admin/users?size=1&kw=验收同学`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "page": 1,
+    "size": 1,
+    "list": [{"id":10,"username":"he_verify_user","nickname":"验收同学","phone":null,"email":null,"role":"student","coupon_claimed":0,"created_at":"2026-12-10 07:45:40"}]
+  }
+}
+```
+
+### `POST /api/admin/users`
+
+**权限**　管理员。必填 username、nickname、password。用户名须为 3–20 位字母数字下划线，密码至少 6 个字符。可选 phone、email、role（student/admin）、coupon_claimed（0/1）；角色默认为 student。密码由服务端加盐哈希。
+
+**请求示例**　`POST /api/admin/users`
+
+```json
+{"username":"he_verify_user","nickname":"验收学生","password":"Example908"}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {"id":10,"username":"he_verify_user","nickname":"验收学生","phone":null,"email":null,"role":"student","coupon_claimed":0,"created_at":"2026-12-10 07:45:40"}
+}
+```
+
+### `PUT /api/admin/users/:id`
+
+**权限**　管理员。路径 id 为用户主键。可部分编辑创建字段，phone、email 可置 null；提交 password 时重新生成随机盐和 scrypt 哈希，返回脱敏资料。
+
+**请求示例**　`PUT /api/admin/users/10`
+
+```json
+{"password":"Example908","nickname":"验收同学"}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {"id":10,"username":"he_verify_user","nickname":"验收同学","phone":null,"email":null,"role":"student","coupon_claimed":0,"created_at":"2026-12-10 07:45:40"}
+}
+```
+
+### `DELETE /api/admin/users/:id`
+
+**权限**　管理员。禁止管理员删除本人。用户有订单或评价引用时返回 400。成功删除后该用户凭据无法访问受保护资源。
+
+**请求示例**　`DELETE /api/admin/users/10`
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":10}}
+```
+
+### `GET /api/admin/orders`
+
+**权限**　管理员。按订单号、用户名、状态、备注或订单快照文字搜索，按 created_at、id 倒序分页。
+
+**请求示例**　`GET /api/admin/orders?size=1&kw=验收补单`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "total": 1,
+    "page": 1,
+    "size": 1,
+    "list": [
+      {
+        "id": 11,
+        "order_no": "HEebe13ca4-a25d-4382-9f02-da1ec1dd74f8",
+        "user_id": 10,
+        "total_cents": 58,
+        "status": "paid",
+        "remark": "验收补单",
+        "created_at": "2026-12-10 07:45:40",
+        "username": "he_verify_user",
+        "items": [{"product_id":13,"title":"验收商品","qty":2,"unit_cents":29}]
+      }
+    ]
+  }
+}
+```
+
+### `POST /api/admin/orders`
+
+**权限**　管理员。必填 user_id 与非空 items 数组，每项为 product_id、qty。可选 status、remark。服务端按当前在售商品计算单价、总额并生成订单号；默认 pending。
+
+**请求示例**　`POST /api/admin/orders`
+
+```json
+{"user_id":10,"items":[{"product_id":13,"qty":2}],"status":"pending"}
+```
+
+**响应示例**　HTTP 201
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 11,
+    "order_no": "HEebe13ca4-a25d-4382-9f02-da1ec1dd74f8",
+    "user_id": 10,
+    "total_cents": 58,
+    "status": "pending",
+    "remark": "",
+    "created_at": "2026-12-10 07:45:40",
+    "items": [{"product_id":13,"title":"验收商品","qty":2,"unit_cents":29}]
+  }
+}
+```
+
+### `PUT /api/admin/orders/:id`
+
+**权限**　管理员。路径 id 为订单主键，可更新 status、remark 中的一项或两项。status 支持 pending、paid、completed、cancelled。商品快照与总额在创建时确定。
+
+**请求示例**　`PUT /api/admin/orders/11`
+
+```json
+{"status":"paid","remark":"验收补单"}
+```
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 11,
+    "order_no": "HEebe13ca4-a25d-4382-9f02-da1ec1dd74f8",
+    "user_id": 10,
+    "total_cents": 58,
+    "status": "paid",
+    "remark": "验收补单",
+    "created_at": "2026-12-10 07:45:40",
+    "items": [{"product_id":13,"title":"验收商品","qty":2,"unit_cents":29}]
+  }
+}
+```
+
+### `DELETE /api/admin/orders/:id`
+
+**权限**　管理员。路径 id 为订单主键。成功时返回已删除的订单 id。
+
+**请求示例**　`DELETE /api/admin/orders/13`
+
+**响应示例**　HTTP 200
+
+```json
+{"code":0,"msg":"ok","data":{"id":13}}
+```
+
+### `GET /api/admin/stat/overview`
+
+**权限**　管理员。无请求参数。summary 为全库汇总；成交额只计 paid 和 completed，单位分。categoryStats 含所有分类及其商品总数、sales 合计。dailyOrderTrend 使用 UTC 日期，覆盖最近订单日及此前六天，无订单日补零，空库以今天为终点。orderStatusStats 包含全部四种状态；ratingStats 统计评价表的 1–5 星分布。
+
+**请求示例**　`GET /api/admin/stat/overview`
+
+**响应示例**　HTTP 200
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "summary": {"productCount":13,"activeProductCount":13,"categoryCount":9,"userCount":10,"orderCount":13,"commentCount":9,"totalRevenueCents":25848},
+    "categoryStats": [
+      {"id":9,"name":"验收分类二","productCount":1,"totalSales":9},
+      {"id":1,"name":"校园简餐","productCount":2,"totalSales":282},
+      {"id":2,"name":"茶饮果饮","productCount":4,"totalSales":675},
+      {"id":3,"name":"现炒小馆","productCount":1,"totalSales":143},
+      {"id":4,"name":"西式快餐","productCount":1,"totalSales":73},
+      {"id":5,"name":"周末聚餐","productCount":1,"totalSales":94},
+      {"id":6,"name":"周边住宿","productCount":1,"totalSales":27},
+      {"id":7,"name":"鲜果零食","productCount":1,"totalSales":112},
+      {"id":8,"name":"咖啡烘焙","productCount":1,"totalSales":188}
+    ],
+    "dailyOrderTrend": [
+      {"date":"2026-12-04","orderCount":1,"revenueCents":990},
+      {"date":"2026-12-05","orderCount":1,"revenueCents":1800},
+      {"date":"2026-12-06","orderCount":1,"revenueCents":2400},
+      {"date":"2026-12-07","orderCount":1,"revenueCents":6800},
+      {"date":"2026-12-08","orderCount":1,"revenueCents":1500},
+      {"date":"2026-12-09","orderCount":1,"revenueCents":5690},
+      {"date":"2026-12-10","orderCount":4,"revenueCents":58}
+    ],
+    "orderStatusStats": [{"status":"cancelled","count":0},{"status":"completed","count":8},{"status":"paid","count":2},{"status":"pending","count":3}],
+    "ratingStats": [{"stars":1,"count":0},{"stars":2,"count":1},{"stars":3,"count":0},{"stars":4,"count":1},{"stars":5,"count":7}]
+  }
+}
+```
