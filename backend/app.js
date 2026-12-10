@@ -24,6 +24,15 @@ he_app.use((err, req, res, next) => {
   return he_sendError(res, '服务器内部错误', 500, 500);
 });
 
-he_app.listen(he_config.port, () => {
+const he_server = he_app.listen(he_config.port, '0.0.0.0', () => {
   console.log(`Server running at http://localhost:${he_config.port}`);
+});
+
+he_server.on('error', (he_err) => {
+  if (he_err.code === 'EADDRINUSE') {
+    console.error(`[he_server_error] 端口 ${he_config.port} 已被占用，请先关闭占用该端口的程序（例如旧版 Python 服务）后重试。`);
+  } else {
+    console.error('[he_server_error]', he_err);
+  }
+  process.exit(1);
 });
