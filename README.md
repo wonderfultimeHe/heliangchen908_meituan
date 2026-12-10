@@ -6,7 +6,7 @@
 - **班级**：24009
 - **选题场景**：美团手机端校园生活服务网站（大连东软信息学院 · 软件园校区）
 - **项目类别**：模仿（结合校园生活服务、后台管理与大模型推荐扩展）
-- **GitHub 仓库**：待关联（初始化完成后推送至 GitHub Public 仓库）
+- **GitHub 仓库**：https://github.com/wonderfultimeHe/heliangchen908_meituan
 
 ---
 
