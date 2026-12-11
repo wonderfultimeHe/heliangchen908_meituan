@@ -9,16 +9,18 @@ const he_healthRoutes = require('./routes/he_healthRoutes');
 const he_userRoutes = require('./routes/he_userRoutes');
 const he_storeRoutes = require('./routes/he_storeRoutes');
 const he_adminRoutes = require('./routes/he_adminRoutes');
+const he_aiRoutes = require('./routes/he_aiRoutes');
 const { he_sendError } = require('./utils/he_response');
 
 const he_app = he_express();
 
 he_app.use(he_cors());
-he_app.use(he_express.json());
+he_app.use(he_express.json({ limit: '1mb' }));
 he_app.use(he_express.static(he_config.frontendDir));
 he_app.use('/api', he_healthRoutes);
 he_app.use('/api/user', he_userRoutes);
 he_app.use('/api/admin', he_adminRoutes);
+he_app.use('/api/ai', he_aiRoutes);
 he_app.use('/api', he_storeRoutes);
 
 he_app.use('/api', (he_req, he_res) => {

@@ -43,11 +43,16 @@ function he_openDatabase(he_SQL) {
   try {
     he_db.run('PRAGMA foreign_keys = ON');
     const he_version = he_db.exec('PRAGMA user_version')[0].values[0][0];
-    if (he_version === 0 || he_version === 1) {
-      const he_script = he_version === 0 ? he_schemaPath : he_path.join(__dirname, '..', 'data', 'he_auth_seed_v2.sql');
-      he_db.run(he_fs.readFileSync(he_script, 'utf8'));
+    if (he_version === 0) {
+      he_db.run(he_fs.readFileSync(he_schemaPath, 'utf8'));
       he_saveDatabase(he_db);
-    } else if (he_version !== 2) {
+    } else if (he_version === 1 || he_version === 2) {
+      if (he_version === 1) {
+        he_db.run(he_fs.readFileSync(he_path.join(__dirname, '..', 'data', 'he_auth_seed_v2.sql'), 'utf8'));
+      }
+      he_db.run(he_fs.readFileSync(he_path.join(__dirname, '..', 'data', 'he_ai_seed_v3.sql'), 'utf8'));
+      he_saveDatabase(he_db);
+    } else if (he_version !== 3) {
       throw new Error(`不支持的数据库版本 ${he_version}`);
     }
     he_database = he_db;

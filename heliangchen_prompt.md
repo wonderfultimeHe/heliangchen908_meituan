@@ -209,3 +209,26 @@
 ```
 
 - **产出与验收说明**：完成美团风格 `login.html`、`register.html`、`he_auth.js` 及 `heliangchen.css` 动画/样式追加与 `index.html` 更新（前台页面总数达 9 页）。34 个 JS 文件语法通过，44 个源码文件署名与全英文命名检查通过；在临时库与 `18908` 端口下实测页面 HTTP 200 及完整验证码 → 注册（含/不含可选联系方式、重复账号 409 拦截）→ 登录拿 Token → 带 Token 访问 `/api/user/profile` 返回 200 → 错密返回 401 全链路通过。
+
+
+---
+
+## 记录 #9：接入小团 LLM 多轮对话、校园客服、RAG 知识库与评论情感结构化分析（阶段 5）
+
+- **时间**：2026-12-11 09:20（北京时间）
+- **大模型**：Gemini
+- **提示词全文**：
+
+```text
+结合 llm-app-lesson 课件、《LLM 应用设计》实验指导书与参考项目 LLM/，在美团校园生活项目中完整实现阶段 5（“小团” AI 智能实验室）：
+1. 数据库升级至 v3（he_schema.sql、he_ai_seed_v3.sql、he_db.js、he_database.md）：新增 he_ai_sessions、he_ai_messages、he_ai_documents、he_ai_runs 四张表并写入各至少 8 条软件园校区业务测试数据；
+2. 后端中间层与 LLM 模型封装（backend/models/he_llm.js、he_knowledge.js、he_review.js、he_aiSessions.js，控制器 he_aiController.js，路由 he_aiRoutes.js）：
+   - 密钥只从 backend/.env 读取（支持硅基流动与七牛云热切换、OpenAI 兼容接口与 SSE 流式响应、Token 与费用统计），绝不暴露到前端；
+   - 实现小团推荐助手与校园在线客服双人设（实时注入数据库在售商品并匹配可跳转卡片），支持多轮会话落库与长对话摘要压缩；
+   - 实现校园服务知识库管理（上传 .txt/.md 切片、TF-IDF / Embedding 检索 Top-3 引用出处与 RAG 问答）；
+   - 实现 Harness Engineering 商业评论情感结构化分析（6 字段 JSON 严格校验、失败重试与兜底），并同步在服务端控制台留痕与更新 backend/he_interface.md；
+3. 前端页面（frontend/ai.html、frontend/js/he_markdown.js、frontend/js/he_ai.js 与 heliangchen.css）：无框架无 CDN 无 ID 选择器，支持流式 Markdown 渲染、中止等待、导出对话、平台/模型切换、知识库上传与引用高亮及评论 JSON 可视化；
+4. 在 frontend/index.html 中激活 ai.html 超链接入口，编写 backend/he_verify_ai.js 离线自测并全量回归现有 db/auth/api 验收脚本后提交推送 GitHub。
+```
+
+- **产出与验收说明**：完成 SQLite v3 四张 AI 业务表、13 个 `/api/ai/*` 接口、`ai.html` 三模块前端与零依赖 Markdown 渲染器及 `he_verify_ai.js` 自动化测试。静态检查全部 JS 语法、零 ID 选择器、零 CDN、文件头署名与全英文命名通过；`he_verify_ai.js`、`he_verify_api.js`、`he_verify_auth.js` 与 `he_verify_db.js` 全部通过。

@@ -1174,3 +1174,94 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
   }
 }
 ```
+
+
+---
+
+## [阶段 5 · 2026-12-11] 小团 AI 问答、校园客服、RAG 知识库与评论情感分析接口
+
+以下接口统一挂载于 `/api/ai` 前缀（修改时间：**2026-12-11**），统一返回 `{ "code": 0, "msg": "提示信息", "data": ... }`，API Key 仅保存在服务端 `backend/.env`，绝不返回前端。
+
+### `GET /api/ai/config`
+- **说明**：返回可用大模型平台（`siliconflow` 硅基流动 / `qiniu` 七牛云）、配置状态（`configured: boolean`，不含密钥原文）及可选模型目录。
+- **响应示例**：
+  ```json
+  {
+    "code": 0,
+    "msg": "ok",
+    "data": {
+      "defaultProvider": "siliconflow",
+      "defaultModel": "deepseek-ai/DeepSeek-V4-Flash",
+      "providers": [
+        {"id":"siliconflow","name":"硅基流动","baseUrl":"https://api.siliconflow.cn/v1","defaultModel":"deepseek-ai/DeepSeek-V4-Flash","configured":false},
+        {"id":"qiniu","name":"七牛云","baseUrl":"https://api.qnaigc.com/v1","defaultModel":"qiniu/conatus-free","configured":false}
+      ],
+      "models": [{"id":"deepseek-ai/DeepSeek-V4-Flash","provider":"siliconflow","label":"DeepSeek-V4-Flash（硅基免费）","isFree":true,"isDefault":true}]
+    }
+  }
+  ```
+
+### `GET /api/ai/sessions` / `POST /api/ai/sessions` / `PUT /api/ai/sessions/:id` / `DELETE /api/ai/sessions/:id` / `GET /api/ai/sessions/:id/messages`
+- **说明**：多轮对话会话创建、列表查询、重命名、删除与历史消息加载；当单会话消息超过 8 条或超出 Token 预算时自动将较早对话压缩为 `summary` 存入 `he_ai_sessions`。
+- **请求示例（创建）**：`POST /api/ai/sessions` `{"title":"软件园午餐推荐","persona":"assistant","provider":"siliconflow"}`
+
+### `POST /api/ai/chat`
+- **说明**：小团校园推荐助手（`persona="assistant"`）与校园在线客服（`persona="support"`）统一对话接口。实时查询 SQLite `he_products` 注入提示词上下文；支持普通 JSON（`stream: false`）与 SSE 流式打字机（`stream: true`，推送 `meta` / `delta` / `done` / `error` 事件）。未配 Key 时自动降级本地数据库推荐。
+- **请求示例**：
+  ```json
+  {"sessionId":1,"message":"软件园附近10元以内有什么好喝的？","persona":"assistant","provider":"siliconflow","stream":false}
+  ```
+- **响应示例（JSON 模式）**：
+  ```json
+  {
+    "code": 0,
+    "msg": "回复成功",
+    "data": {
+      "reply": "推荐 **蜜雪冰城（软件园商圈）** — 「蜜雪冰城冰鲜柠檬水」：¥4...",
+      "mode": "local-fallback",
+      "provider": "siliconflow",
+      "model": "deepseek-ai/DeepSeek-V4-Flash",
+      "persona": "assistant",
+      "sessionId": 1,
+      "compressed": false,
+      "summary": "",
+      "usage": {"prompt_tokens":380,"completion_tokens":110,"total_tokens":490,"estimated":true},
+      "cost": {"currency":"CNY","input_per_1m":0,"output_per_1m":0,"total_cny":0,"is_free":true},
+      "matchedProducts": [{"id":3,"title":"蜜雪冰城冰鲜柠檬水","shop":"蜜雪冰城（软件园商圈）","price":4,"original_price":5,"image":"mixuetea.jpg","rating":4.8}]
+    }
+  }
+  ```
+
+### `GET /api/ai/documents` / `POST /api/ai/documents` / `DELETE /api/ai/documents/:id`
+- **说明**：校园服务知识库文档管理。上传支持 UTF-8 `.txt` / `.md` 文本（`{"name":"rules.txt","content":"..."}`），服务端切片为 500 字符重叠片段并建立 TF-IDF 稀疏向量（如已配置密钥可升级 Embedding 向量）持久化入 `he_ai_documents`。
+
+### `POST /api/ai/rag`
+- **说明**：基于 `he_ai_documents` 检索 Top-3 相关片段并结合模型（或本地检索摘要）生成带 `[1]`、`[2]`、`[3]` 引用出处的回答，结果记录至 `he_ai_runs`；支持 `stream: true` SSE 流式响应。
+- **请求示例**：`POST /api/ai/rag` `{"question":"奶茶包装撒了怎么退款？","provider":"siliconflow","stream":false}`
+
+### `POST /api/ai/review` & `GET /api/ai/runs`
+- **说明**：Harness Engineering 商业评论情感结构化分析。严格约束并校验 6 个字段（`sentiment`、`confidence`、`aspects`、`entities`、`summary`、`need_review`），失败自动重试 1 次及安全兜底，结果入库 `he_ai_runs`。
+- **请求示例**：`POST /api/ai/review` `{"text":"锅包肉送到宿舍还是脆的，就是米饭稍微硬了点。"}`
+- **响应示例**：
+  ```json
+  {
+    "code": 0,
+    "msg": "ok",
+    "data": {
+      "id": 9,
+      "result": {
+        "sentiment": "mixed",
+        "confidence": 0.84,
+        "aspects": ["口味口感","主食"],
+        "entities": [{"name":"锅包肉","type":"商品"}],
+        "summary": "评价同时提及亮点与待改进之处（口味口感、主食）。",
+        "need_review": false
+      },
+      "valid": true,
+      "attempts": 1,
+      "mode": "local-fallback",
+      "provider": "siliconflow",
+      "model": "deepseek-ai/DeepSeek-V4-Flash"
+    }
+  }
+  ```

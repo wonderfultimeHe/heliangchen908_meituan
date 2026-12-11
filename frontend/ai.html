@@ -1,0 +1,140 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：Gemini -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小团 AI 实验室 - 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/he_markdown.js" defer></script>
+  <script src="/js/he_ai.js" defer></script>
+</head>
+<body>
+  <div class="he_ai_shell">
+    <header class="he_ai_header">
+      <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
+      <div class="he_ai_brand">
+        <span class="he_bottom_ai_wrap" style="margin-top:0;">
+          <img src="/images/xiaotuan.png" alt="小团">
+        </span>
+        <div>
+          <strong>小团 AI 智能实验室</strong>
+          <span>流式对话 · 校园客服 · RAG 知识库 · 评论结构化分析</span>
+        </div>
+      </div>
+      <a class="he_chip_link" href="./index.html">门户</a>
+    </header>
+
+    <div class="he_ai_mode_tabs" role="tablist" aria-label="AI 功能模块">
+      <button type="button" class="he_ai_mode_tab he_ai_mode_tab_active" role="tab" data-mode="chat">小团对话/客服</button>
+      <button type="button" class="he_ai_mode_tab" role="tab" data-mode="rag">知识库 (RAG)</button>
+      <button type="button" class="he_ai_mode_tab" role="tab" data-mode="review">评论结构化</button>
+    </div>
+
+    <div class="he_ai_controls_bar" aria-label="平台与模型热切换">
+      <select class="he_select he_provider_select" aria-label="选择大模型平台"></select>
+      <select class="he_select he_model_select" aria-label="选择模型"></select>
+      <span class="he_key_pill">检测配置中...</span>
+    </div>
+
+    <!-- 面板 1：多轮流式对话 / 在线客服 -->
+    <section class="he_ai_panel he_ai_panel_active" data-panel="chat" aria-label="小团智能对话">
+      <div class="he_persona_row">
+        <button type="button" class="he_sort_chip he_sort_active" data-persona="assistant">小团校园助手</button>
+        <button type="button" class="he_sort_chip" data-persona="support">校园在线客服</button>
+      </div>
+
+      <div class="he_session_bar">
+        <select class="he_select he_session_select" style="flex:1;min-width:140px;" aria-label="选择历史会话"></select>
+        <button type="button" class="he_secondary_btn he_new_session_btn" style="padding:4px 10px;font-size:12px;">+ 新建</button>
+        <button type="button" class="he_secondary_btn he_rename_session_btn" style="padding:4px 10px;font-size:12px;">改名</button>
+        <button type="button" class="he_secondary_btn he_del_session_btn" style="padding:4px 10px;font-size:12px;">删</button>
+      </div>
+
+      <div class="he_session_summary" hidden></div>
+
+      <div class="he_quick_prompts"></div>
+
+      <div class="he_chat_log" role="log" aria-label="对话记录"></div>
+
+      <form class="he_ai_composer he_chat_form">
+        <textarea class="he_textarea he_chat_input" rows="2" maxlength="4000" required placeholder="向小团提问（Enter 发送，Shift+Enter 换行）"></textarea>
+        <div class="he_ai_actions_row">
+          <span class="he_ai_status_line he_chat_status" role="status"></span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="he_secondary_btn he_export_chat_btn" style="padding:5px 10px;font-size:12px;">导出</button>
+            <button type="button" class="he_secondary_btn he_cancel_chat_btn" hidden style="padding:5px 10px;font-size:12px;">停止</button>
+            <button type="submit" class="he_primary_btn he_send_chat_btn">发送</button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 面板 2：校园服务知识库（RAG） -->
+    <section class="he_ai_panel" data-panel="rag" aria-label="知识库问答">
+      <div class="he_review_card">
+        <strong style="font-size:14px;">上传本地知识文档（.txt / .md）</strong>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input class="he_rag_file_input" type="file" accept=".txt,.md,text/plain,text/markdown" style="flex:1;min-width:160px;font-size:12px;">
+          <button type="button" class="he_primary_btn he_rag_upload_btn">上传切片入库</button>
+        </div>
+      </div>
+
+      <div class="he_review_card">
+        <strong style="font-size:14px;">知识库文档列表</strong>
+        <div class="he_doc_list"></div>
+      </div>
+
+      <form class="he_ai_composer he_rag_form">
+        <strong style="font-size:14px;">基于知识库提问（带出处引用）</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="he_history_chip" data-rag-q="食堂取餐区几点关门？">食堂营业时间</button>
+          <button type="button" class="he_history_chip" data-rag-q="奶茶送到宿舍洒了怎么退款？">包装洒漏售后</button>
+          <button type="button" class="he_history_chip" data-rag-q="外卖配送覆盖哪些教学楼和宿舍门？">配送覆盖范围</button>
+        </div>
+        <textarea class="he_textarea he_rag_input" rows="2" maxlength="2000" required placeholder="输入关于校园食堂、配送、售后或神券规则的问题..."></textarea>
+        <div class="he_ai_actions_row">
+          <span class="he_ai_status_line he_rag_status" role="status"></span>
+          <button type="submit" class="he_primary_btn he_rag_submit_btn">检索并作答</button>
+        </div>
+      </form>
+
+      <div class="he_review_card he_rag_answer_box" hidden>
+        <strong style="font-size:14px;">AI 知识库回答</strong>
+        <div class="he_rag_answer_body"></div>
+        <strong style="font-size:13px;margin-top:6px;">引用来源片段（点击回答中 [1][2] 可定位高亮）</strong>
+        <div class="he_rag_sources" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 面板 3：商业评论结构化分析（Harness Engineering） -->
+    <section class="he_ai_panel" data-panel="review" aria-label="评论情感结构化分析">
+      <form class="he_review_card he_review_form">
+        <strong style="font-size:14px;">美团校园评论结构化 JSON 提取（6 字段严格校验）</strong>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="he_history_chip" data-rev-sample="锅包肉送到宿舍还是脆的，分量很足，就是米饭稍微硬了点。">混合评价示例</button>
+          <button type="button" class="he_history_chip" data-rev-sample="蜜雪冰城冰鲜柠檬水超解渴，软件园自取点出餐很快，4块钱太划算！">好评示例</button>
+          <button type="button" class="he_history_chip" data-rev-sample="一般般吧，说不上好也说不上差。">模糊待复核示例</button>
+          <button type="button" class="he_history_chip he_pull_real_comment">拉取库内真实评价</button>
+        </div>
+        <textarea class="he_textarea he_review_input" rows="3" maxlength="2000" required placeholder="输入或粘贴一条校园餐饮/配送评价，输出 sentiment / confidence / aspects / entities / summary / need_review JSON"></textarea>
+        <div class="he_ai_actions_row">
+          <span class="he_ai_status_line he_review_status" role="status"></span>
+          <button type="submit" class="he_primary_btn he_review_submit_btn">结构化分析</button>
+        </div>
+      </form>
+
+      <div class="he_review_card he_review_result_box" hidden></div>
+
+      <div class="he_review_card">
+        <strong style="font-size:14px;">最近分析历史（来自 he_ai_runs 表）</strong>
+        <div class="he_review_runs" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="he_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>
