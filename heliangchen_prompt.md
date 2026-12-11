@@ -232,3 +232,59 @@
 ```
 
 - **产出与验收说明**：完成 SQLite v3 四张 AI 业务表、13 个 `/api/ai/*` 接口、`ai.html` 三模块前端与零依赖 Markdown 渲染器及 `he_verify_ai.js` 自动化测试。静态检查全部 JS 语法、零 ID 选择器、零 CDN、文件头署名与全英文命名通过；`he_verify_ai.js`、`he_verify_api.js`、`he_verify_auth.js` 与 `he_verify_db.js` 全部通过。
+
+---
+
+## 记录 #10：后台管理、本地 ECharts 仪表盘和全量验收（阶段 6–7）
+
+- **时间**：2026-12-11 10:12（北京时间）
+- **大模型**：gpt-6.2-sol
+- **提示词全文**：
+
+```text
+**请先完整阅读项目根目录的 AGENTS.md、README.md、backend/he_interface.md、frontend/js/he_common.js 和 frontend/index.html，严格遵守全部规范（全英文文件名、he_ 命名前缀、frontend/css/heliangchen.css 禁止 CSS ID 选择器、零 CDN 外链、零前端框架、自写代码文件头包含姓名/学号/时间/大模型注释，大模型写你当前使用的模型名）。**
+
+**本步骤完成阶段 6（后台管理系统与本地 ECharts 数据仪表盘）与阶段 7（文档收尾与全量体检）：**
+
+**1. 本地引入 ECharts（严禁 CDN）：**
+**  - 使用国内 npm 镜像（https://registry.npmmirror.com）拉取或下载 echarts 发行版中的 dist/echarts.min.js，保存到 frontend/js/echarts.min.js（下载完成后清理临时压缩包或解压目录，确保不残留多余文件，也不要将 echarts 写进无关目录，控制整仓库体积远小于 50MB）。**
+
+**2. 新增后台管理页面 frontend/admin.html 与 frontend/js/he_admin.js（样式追加至 frontend/css/heliangchen.css，纯 .he_ 类选择器，无 ID 选择器，适配桌面宽屏与移动端窄屏查看）：**
+**  - 严格登录与管理员鉴权拦截：**
+**    * 页面加载时先校验本地 Token（he_getToken()）并调用 GET /api/admin/stat/overview；**
+**    * 若未登录或接口返回 HTTP 401，立即清空失效凭据、弹窗/Toast 提示并强制跳转到 ./login.html?redirect=%2Fadmin.html；**
+**    * 若当前登录的是普通学生账号（返回 HTTP 403），清晰提示“需要管理员账号（he_admin）权限”并提供切换登录按钮，不展示管理表格。**
+**  - 顶部数据仪表盘（100% 对接 GET /api/admin/stat/overview 真实数据库聚合数据，严禁写死）：**
+**    * 顶部 KPI 概览卡片：在售/总商品数、分类数、用户数、订单总数、累计成交额（totalRevenueCents 精确换算为元）、评价总数；**
+**    * 使用本地 /js/echarts.min.js 绘制至少 3 个自适应图表（窗口 resize 自动重绘）：**
+**      1) 各分类商品数量与销量柱状图（categoryStats）；**
+**      2) 近 7 天订单数与成交额折线/组合图（dailyOrderTrend）；**
+**      3) 订单状态分布（orderStatusStats）或评价星级分布（ratingStats）环形饼图；**
+**    * 提供“刷新统计”按钮，且每次对商品/分类/用户/订单做增删改后自动重新拉取 stat/overview 并刷新图表。**
+**  - 4 个实体完整管理模块（Tab 切换：商品管理、分类管理、用户管理、订单管理），每个实体均具备：关键词搜索（kw）、分页控件（page/size）、新增弹窗、编辑弹窗、删除确认：**
+**    * 【商品管理】（重点突出运营闭环）：**
+**      - 列表直观展示商品图、标题、店铺名（shop）、分类、现价/原价、销量、评分、状态徽章（上架 active / 下架 inactive）；**
+**      - 行内提供一键「上架 / 下架」快捷切换按钮（直接调 PUT /api/admin/products/:id 修改 status）和「编辑」按钮（支持更换店铺名 shop、更换商品名称/分类/图片/描述/地址/标签、更改现价 price 与原价 original_price）；**
+**      - 表单图片选择提供 frontend/images/ 下已有本地商品图下拉框并带实时缩略图预览（pork.jpg、tea.jpg、mixuetea.jpg、lemon.jpg、triodrink.jpg、stirfry.jpg、pizza.jpg、hotpot.jpg、hotel.jpg、fruit.jpg、sushi.jpg、coffee.jpg、rice.png）；**
+**      - 表单提交前校验非负两位小数且 original_price >= price（若管理员调高现价超过原价，提示明确或自动同步抬高原价，避免触发数据库 CHECK 约束报错）。**
+**    * 【分类管理】：支持新增/编辑（name、icon 下拉预览、badge、sort_order）与删除（若分类下有关联商品，友好提示后端 400 错误）。**
+**    * 【用户管理】：支持搜索、分页、新增/编辑（username、nickname、role、phone、email、coupon_claimed、新建必填/编辑选填 password 走后端加密）及删除（禁止删除当前管理员自己，界面禁用或清晰提示后端错误）。**
+**    * 【订单管理】：展示 order_no、下单用户 username、items 商品快照明细、实付总额（元）、状态、备注、下单时间；支持修改订单状态（pending / paid / completed / cancelled）与备注、手动补单（POST /api/admin/orders）与删除，确保客户端下单后在这里实时可见并可流转状态驱动仪表盘成交额变化。**
+**  - 所有接口请求和返回结果均在浏览器控制台输出（console.log / console.error）。**
+
+**3. 更新入口与项目文档：**
+**  - 在 frontend/index.html 中将 admin.html 卡片替换为真实可点击的 <a class="he_nav_card" href="./admin.html"> 并标记“已上线”；**
+**  - 完善根目录 README.md：补全 10 个前台页面 + 1 个后台页面清单、6+ JavaScript 交互效果与 3+ 动画设计说明（含触发条件/时长/缓动）、4 实体后台与本地 ECharts 仪表盘说明、小团 LLM（硅基流动/七牛云 .env 配置与本地降级）说明、演示账号（he_admin / CampusAdmin-908、he_student01 / CampusStudent-908）、GitHub 公开仓库地址与本地运行步骤；**
+**  - 将本次完整提示词与验收结果追加写入根目录 heliangchen_prompt.md（记录 #10，确保不少于 10 条记录，严禁覆盖已有内容）。**
+
+**4. 全项目最终体检与自动化验证：**
+**  - 对除 node_modules 和 echarts.min.js 外的全部 .js 文件执行 node --check；**
+**  - 核查 frontend/css/heliangchen.css 零 CSS ID 选择器；**
+**  - 核查全部自写 .html/.css/.js 文件头部均包含“姓名：何良辰”与“学号：24001010908”；**
+**  - 核查全项目（排除 node_modules 与 .git）零中文文件名、所有 HTML 零 CDN 外链（http/https）；**
+**  - 使用临时数据库与临时端口实测：/admin.html、/js/he_admin.js、/js/echarts.min.js 返回 HTTP 200，未登录访问 /api/admin/products 返回 401，管理员改店铺/改价/下架/重新上架与修改订单状态后 /api/admin/stat/overview 数据实时变化；**
+**  - 全量回归运行 backend/he_verify_ai.js、backend/he_verify_api.js、backend/he_verify_auth.js 和 PORT=18908 node backend/he_verify_db.js 均全部通过；**
+**  - 核查 git status 与 git ls-files 确认绝不包含 backend/.env、node_modules/ 或 *.sqlite，然后按 Conventional Commits 提交（如 feat(admin): add authenticated ECharts dashboard, 4-entity CRUD and final docs）并推送到 origin main。**
+```
+
+- **产出与验收**：从国内 npm 镜像获取 Apache ECharts 5.6.0 并保留许可声明。后台接入真实 KPI、三张自适应图表及四实体管理，门户标记已上线。README 补齐 11 页清单、交互、动效、后台、LLM 和运行说明。后台专项和 AI、业务、鉴权、数据库回归共五套脚本全部通过。临时库 HTTP 验收覆盖静态资源 200、权限 401/403、改店铺改价、上下架和订单成交额联动。Chrome 无头浏览器验证 1400/390 像素下的图表重绘、登录与切换账号、图片预览、价格校验、商品编辑及手动补单。45 个 JS 语法与 57 份自写文件署名通过，11 个 HTML 无 HTTP(S) 外链，样式无 ID 选择器，项目路径均为 ASCII。工作树核查未发现受版本控制的 .env、node_modules 或 SQLite 文件。

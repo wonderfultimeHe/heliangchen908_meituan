@@ -6,7 +6,7 @@
 - **班级**：24009
 - **选题场景**：美团手机端校园生活服务网站（大连东软信息学院 · 软件园校区）
 - **项目类别**：模仿（结合校园生活服务、后台管理与大模型推荐扩展）
-- **GitHub 仓库**：https://github.com/wonderfultimeHe/heliangchen908_meituan
+- **GitHub 公开仓库**：[wonderfultimeHe/heliangchen908_meituan](https://github.com/wonderfultimeHe/heliangchen908_meituan)
 
 ---
 
@@ -27,10 +27,12 @@
 ├── .gitignore                # Git 忽略清单（排除 node_modules 与 .env）
 ├── frontend/                 # 前端静态资源根目录（express.static 托管）
 │   ├── index.html            # 项目门户首页（含 Canvas 背景动画与页面导航）
+│   ├── admin.html            # 商家后台（经营仪表盘与四实体管理）
 │   ├── css/
 │   │   └── heliangchen.css   # 全局样式表（he_ 类前缀，无 ID 选择器）
 │   ├── js/
-│   │   └── he_index.js       # 首页 Canvas 动画与健康检查脚本
+│   │   ├── he_admin.js       # 后台鉴权、表单与图表数据
+│   │   └── echarts.min.js    # Apache ECharts 本地发行脚本
 │   ├── fonts/                # 本地图标字体（lucide-nav.woff2）
 │   ├── images/               # 本地商品图、图标与 SVG
 │   └── media/                # 本地演示视频
@@ -43,9 +45,9 @@
     ├── config/               # 环境与数据库连接封装
     ├── controllers/          # 控制器
     ├── routes/               # 路由定义
-    ├── middlewares/          # 中间件（后续鉴权拦截用）
+    ├── middlewares/          # 登录及管理员鉴权
     ├── utils/                # 统一响应等工具函数
-    └── data/                 # 本地 SQLite 数据目录（不入库）
+    └── data/                 # SQLite 建表、迁移脚本及本地数据库
 ```
 
 ## 三、本地运行步骤
@@ -58,11 +60,13 @@
   ```
 
 ### 2. 配置环境变量与安装依赖
-```bash
+```powershell
 cd backend
-cp .env.example .env
-npm install
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd ci --registry=https://registry.npmmirror.com
 ```
+
+在 `.env` 中替换示例 `JWT_SECRET` 后启动。首次运行会自动建立 SQLite 并写入种子数据。后续启动会加载已保存的数据库，旧版本按需迁移。
 
 ### 3. 启动服务
 - **方式一（推荐）**：直接双击项目根目录的 `start.bat`。
@@ -74,9 +78,10 @@ npm install
 
 ### 4. 访问验证
 - 门户首页：`http://localhost:8908/`
+- 商家后台：`http://localhost:8908/admin.html`
 - 后端健康检查接口：`http://localhost:8908/api/health`
 
-## 四、分阶段开发规划（配合 Git 分步提交）
+## 四、分阶段开发成果
 
 1. **阶段 1（已完成）**：项目规范与骨架初始化（`AGENTS.md`、目录迁移、Express + SQLite 健康检查、门户首页、`start.bat`）。
 2. **阶段 2**：SQLite 建表（`he_` 前缀表、≥8 条测试数据）、登录注册加密与验证码、核心 RESTful CRUD 与统计接口。
@@ -84,7 +89,7 @@ npm install
 4. **阶段 4**：登录注册页、表单正则校验与 Canvas/CSS 动效补齐。
 5. **阶段 5**：小团 AI 智能推荐页（后端代理接入大模型 API）。
 6. **阶段 6**：后台管理系统与本地 ECharts 数据仪表盘（4 实体 CRUD + 搜索 + 分页 + 401 鉴权拦截）。
-7. **阶段 7**：多浏览器兼容性测试、文档收尾与提交物打包。
+7. **阶段 7**：运行全量语法与接口回归，验证桌面和窄屏后台体验，补齐项目文档。
 
 ## 五、答辩演示账号与鉴权验证
 
@@ -98,3 +103,80 @@ npm install
 登录时先请求 `GET /api/user/captcha`，再将返回的 `captchaId` 与输入的四位 `captchaCode` 一起提交给 `POST /api/user/login`。验证码有效期为 5 分钟，每次尝试后需重新获取。登录成功后，使用 `Authorization: Bearer <token>` 访问资料与领券接口，Token 有效期为 24 小时。
 
 在项目根目录执行 `node backend/he_verify_auth.js` 可运行验收。脚本自动分配本机端口，使用独立的临时数据库和签名密钥。
+
+## 六、页面清单（10 个前台页面和 1 个后台页面）
+
+从项目门户可进入主要功能。商品详情通过首页、分类列表或购物车里的商品入口打开。
+
+| 分区 | 页面 | 功能 |
+| --- | --- | --- |
+| 前台 | `/index.html` | 项目导航、服务状态、Canvas 粒子背景 |
+| 前台 | `/home.html` | 校园美团首页、位置选择、推荐轮播、商品筛选 |
+| 前台 | `/list.html` | 分类、关键词搜索、排序和分页 |
+| 前台 | `/detail.html?id=3` | 商品详情、口碑评价、相关推荐与加购 |
+| 前台 | `/cart.html` | 按店铺分组、勾选、修改数量和提交订单 |
+| 前台 | `/profile.html` | 会员领券、我的订单、收藏和浏览记录 |
+| 前台 | `/video.html` | 本地校园短视频、点赞互动和好店推荐 |
+| 前台 | `/login.html` | 登录、图形验证码和答辩演示账号填充 |
+| 前台 | `/register.html` | 注册、即时字段校验和图形验证码 |
+| 前台 | `/ai.html` | 小团助手、校园客服、RAG 和结构化评论分析 |
+| 后台 | `/admin.html` | 经营仪表盘与商品、分类、用户、订单管理 |
+
+## 七、JavaScript 交互与动画
+
+| 交互 | 触发与反馈 |
+| --- | --- |
+| 位置选择 | 首页从预设地址或近期记录切换园区位置，保存在浏览器中 |
+| 推荐轮播 | 自动轮播，支持点击左右箭头和分页点切换 |
+| 吸顶搜索与回顶 | 滚动超过 56 像素启用吸顶状态，超过 220 像素显示回顶按钮 |
+| 分类与检索 | 切换分类、筛选、排序或输入关键词后更新商品列表和分页 |
+| 详情口碑与收藏 | 按 URL 商品 ID 加载详情，登录后可加购、提交评价，收藏同步到本地个人中心 |
+| 购物车联动 | 支持商品勾选、全选、数量调整、分币合计及下单后清除对应条目 |
+| Canvas 验证码 | 点击验证码区域时从接口刷新，Canvas 生成倾斜字符和干扰线 |
+| AI 流式对话 | 前端接收 SSE 分段答复，渲染文本、商品推荐、使用量与引用 |
+| 后台运营 | Tab 切换、搜索分页、原生弹窗编辑、缩略图实时预览、上下架和仪表盘联动 |
+
+| 动画 | 触发条件 | 时长 | 缓动 |
+| --- | --- | --- | --- |
+| 首页轮播轨道 | 自动播放或选择其他一张推荐卡 | 0.42 秒 | `cubic-bezier(0.22, 0.61, 0.36, 1)` |
+| 商品卡淡入上移 | 商品列表数据渲染出新卡片 | 0.25 秒 | `ease` |
+| 登录页袋鼠徽标悬浮 | 进入登录或注册页后循环播放 | 每周期 3.2 秒 | `ease-in-out` |
+| 表单错误抖动 | 提交校验失败或接口返回表单错误 | 0.36 秒 | `ease-in-out` |
+
+## 八、后台与本地 ECharts
+
+管理员登录后，后台从 `GET /api/admin/stat/overview` 读取六项 KPI 和三张图表。柱状图呈现分类商品量与销量，双轴趋势图表示最近七个订单日期窗口中的订单数和成交额，环图显示订单状态。成交额统计已支付及已完成订单，数据库按分累计，页面换算为元。手动刷新、管理记录变更及窗口尺寸调整均有对应更新。
+
+| 管理对象 | 常用操作 |
+| --- | --- |
+| 商品 | 搜索分页、修改店铺与售价、预览本地商品图、快捷上下架 |
+| 分类 | 更名、更换图标、调整排序；分类仍有商品时显示后端错误 |
+| 用户 | 新建账号、编辑角色或密码、重置领券状态；当前管理员的删除按钮禁用 |
+| 订单 | 查看商品快照、修改状态和备注、选择用户与在售商品补单、删除订单 |
+
+前端直接加载 `frontend/js/echarts.min.js`（Apache ECharts 5.6.0，从国内 npm 镜像获取）。许可与声明在同目录。后台数据由现有管理员接口校验权限，学生账号会看到切换登录入口。
+
+## 九、小团 LLM 配置与回归
+
+在 `backend/.env` 按需填写一个或两个服务端平台密钥。模型名是仓库默认值，可在对应平台支持的范围内调整。
+
+| 平台 | 地址变量与仓库默认值 | 模型变量与仓库默认值 | 密钥变量 |
+| --- | --- | --- | --- |
+| 硅基流动 | `SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1` | `SILICONFLOW_MODEL=deepseek-ai/DeepSeek-V4-Flash` | `SILICONFLOW_API_KEY` |
+| 七牛云 | `QINIU_BASE_URL=https://api.qnaigc.com/v1` | `QINIU_MODEL=qiniu/conatus-free` | `QINIU_API_KEY` |
+
+通用配置和可选向量模型见 [backend/.env.example](backend/.env.example)。对应密钥留空时，小团使用 SQLite 校园商品进行本地推荐，客服使用校园知识模板，RAG 使用本地 TF-IDF 检索，评论分析使用本地规则生成结构化结果。页面可显示当前回复模式。联机调用使用所配置平台，密钥留在后端。
+
+在项目根目录执行以下 PowerShell 命令可复验。后台验收覆盖静态资源、401/403、商品改价与上下架、学生下单和统计联动。
+
+```powershell
+node backend/he_verify_admin.js
+node backend/he_verify_ai.js
+node backend/he_verify_api.js
+node backend/he_verify_auth.js
+$env:PORT = '18908'
+node backend/he_verify_db.js
+Remove-Item Env:PORT
+```
+
+完整接口契约见 [backend/he_interface.md](backend/he_interface.md)。

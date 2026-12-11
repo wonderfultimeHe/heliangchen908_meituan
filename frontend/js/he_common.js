@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：gpt-6.2-sol
  */
 
 const he_storageKeys = {
@@ -133,11 +133,13 @@ async function he_api(he_endpoint, he_options = {}) {
           window.location.href = `/login.html?redirect=${he_back}`;
         }, 650);
       }
-      throw new Error(he_payload.msg || '未登录或登录已过期');
+      throw Object.assign(new Error(he_payload.msg || '未登录或登录已过期'), { he_status: 401 });
     }
 
     if (!he_response.ok || he_payload.code !== 0) {
-      throw new Error(he_payload.msg || `请求失败 (${he_response.status})`);
+      throw Object.assign(new Error(he_payload.msg || `请求失败 (${he_response.status})`), {
+        he_status: he_response.status
+      });
     }
 
     return he_payload.data;

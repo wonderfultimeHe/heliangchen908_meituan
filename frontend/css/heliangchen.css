@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：gpt-6.2-sol
  */
 @font-face {
   font-family: "HeNavigationIcons";
@@ -2937,4 +2937,109 @@ body {
   overflow-x: auto;
   white-space: pre-wrap;
   word-break: break-all;
+}
+
+/* 校园商家后台 */
+.he_admin_page {
+  margin: 0;
+  color: #202d36;
+  background: #f3f6f6;
+  font-variant-numeric: tabular-nums;
+}
+.he_admin_header { background: #163631; color: #fff; }
+.he_admin_header_inner, .he_admin_shell { width: min(1460px, calc(100% - 64px)); margin-inline: auto; }
+.he_admin_header_inner, .he_admin_header_nav, .he_admin_brand, .he_admin_intro, .he_admin_controls,
+.he_admin_toolbar, .he_admin_pagination, .he_admin_product, .he_admin_image_field,
+.he_admin_dialog_head, .he_admin_dialog_actions, .he_admin_search, .he_admin_size_label {
+  display: flex; align-items: center; gap: 12px;
+}
+.he_admin_header_inner { justify-content: space-between; min-height: 70px; }
+.he_admin_brand { color: #fff; text-decoration: none; font-size: 17px; font-weight: 750; }
+.he_admin_brand_icon { border-radius: 10px; background: #ffd84b; padding: 4px; }
+.he_admin_brand_sub { display: block; color: #c0d9d3; font-weight: 400; font-size: 11px; margin-top: 2px; }
+.he_admin_header_nav { font-size: 13px; flex-wrap: wrap; justify-content: flex-end; }
+.he_admin_header_link { color: #f1faf7; white-space: nowrap; }
+.he_admin_account { padding: 5px 10px; border: 1px solid #668d82; border-radius: 6px; }
+.he_admin_shell { padding-block: 30px 48px; }
+.he_admin_intro, .he_admin_toolbar, .he_admin_pagination, .he_admin_dialog_head { justify-content: space-between; }
+.he_admin_title { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.025em; }
+.he_admin_intro_text, .he_admin_gate_text { color: #57666d; margin: 8px 0 0; }
+.he_admin_feedback, .he_admin_list_message, .he_admin_form_error { color: #974023; margin: 10px 0; }
+.he_admin_feedback:empty, .he_admin_form_error:empty, .he_admin_list_message:empty { display: none; }
+.he_admin_metrics { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 13px; margin: 23px 0 15px; }
+.he_admin_metric, .he_admin_panel { background: #fff; border: 1px solid #dbe5e2; border-radius: 12px; }
+.he_admin_metric { padding: 14px 17px; min-width: 0; }
+.he_admin_metric_label { font-size: 13px; color: #52636b; }
+.he_admin_metric_value { margin: 5px 0 0; color: #17665e; font-size: clamp(20px, 2vw, 28px); font-weight: 750; overflow-wrap: anywhere; }
+.he_admin_gate { margin: 36px auto; padding: 28px; max-width: 560px; }
+.he_admin_gate .he_admin_btn { margin-top: 18px; }
+.he_admin_charts { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1.12fr) minmax(0, .85fr); gap: 14px; }
+.he_admin_chart_panel { padding: 16px 14px 6px; min-width: 0; }
+.he_admin_chart_title, .he_admin_dialog_title { margin: 0; font-size: 17px; }
+.he_admin_chart_note { margin: 4px 0 0; color: #566870; font-size: 12px; }
+.he_admin_chart { width: 100%; height: 225px; }
+.he_admin_management { margin-top: 22px; overflow: hidden; }
+.he_admin_tabs { display: flex; gap: 20px; overflow: auto; border-bottom: 1px solid #dbe5e2; padding-inline: 18px; }
+.he_admin_tab { padding: 14px 5px 11px; border: 0; border-bottom: 3px solid transparent; background: transparent; color: #52636b; font: inherit; font-weight: 650; white-space: nowrap; cursor: pointer; }
+.he_admin_tab[aria-pressed="true"] { color: #12695f; border-bottom-color: #14766e; }
+.he_admin_toolbar, .he_admin_pagination { padding: 13px 18px; flex-wrap: wrap; }
+.he_admin_search { flex: 1 1 260px; }
+.he_admin_search .he_admin_input { max-width: 330px; }
+.he_admin_input, .he_admin_btn {
+  border: 1px solid #ccd9d6; border-radius: 7px; color: #25383f; background: #fff; font: inherit; font-size: 13px;
+  min-height: 36px; padding: 7px 10px;
+}
+.he_admin_input { width: 100%; min-width: 0; }
+.he_admin_btn { cursor: pointer; white-space: nowrap; font-weight: 650; }
+.he_admin_btn:hover:not(:disabled) { border-color: #14766e; }
+.he_admin_btn:disabled { opacity: .48; cursor: not-allowed; }
+.he_admin_btn_primary { color: #fff; border-color: #12695f; background: #12695f; }
+.he_admin_btn_primary:hover:not(:disabled) { background: #0c564d; }
+.he_admin_danger { color: #a8352b; }
+.he_admin_danger_fill, .he_admin_danger_fill:hover:not(:disabled) { color: #fff; background: #9f342c; border-color: #9f342c; }
+.he_admin_list_message { margin: 0; padding: 12px 18px; }
+.he_admin_table_wrap { overflow-x: auto; min-width: 0; }
+.he_admin_table { width: 100%; border-collapse: collapse; text-align: left; font-size: 13px; }
+.he_admin_th, .he_admin_td { padding: 10px 14px; border-bottom: 1px solid #e5ebea; vertical-align: middle; }
+.he_admin_th { background: #edf4f1; color: #435d56; white-space: nowrap; }
+.he_admin_td { background: #fff; min-width: 58px; overflow-wrap: anywhere; }
+.he_admin_td:first-child { min-width: 175px; }
+.he_admin_td:last-child { width: 1%; }
+.he_admin_table .he_admin_controls { gap: 5px; }
+.he_admin_row_btn { min-height: 31px; padding: 4px 8px; }
+.he_admin_thumb, .he_admin_preview { object-fit: cover; border-radius: 7px; background: #eef4f2; flex: none; }
+.he_admin_product { gap: 9px; }
+.he_admin_cell_sub { display: block; margin-top: 3px; color: #55686e; }
+.he_admin_badge { display: inline-block; border-radius: 5px; padding: 3px 7px; white-space: nowrap; color: #4c5c66; background: #edf0f4; }
+.he_admin_badge_active, .he_admin_badge_completed { background: #dcf3e9; color: #135f50; }
+.he_admin_badge_pending { background: #fff0c8; color: #76550c; }
+.he_admin_badge_paid { background: #e2ecfe; color: #2b527e; }
+.he_admin_items { min-width: 145px; margin: 0; padding-inline-start: 16px; }
+.he_admin_item_price, .he_admin_help, .he_admin_page_info { color: #54656c; }
+.he_admin_page_info, .he_admin_size_label { font-size: 13px; white-space: nowrap; }
+.he_admin_dialog { width: min(640px, calc(100% - 28px)); max-height: 88dvh; margin: auto; border: 1px solid #dbe5e2; border-radius: 14px; color: #202d36; padding: 20px; }
+.he_admin_dialog::backdrop { background: rgb(18 35 32 / 54%); }
+.he_admin_fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; margin-top: 16px; }
+.he_admin_field { display: grid; gap: 4px; min-width: 0; font-size: 13px; }
+.he_admin_textarea { resize: vertical; }
+.he_admin_full { grid-column: 1 / -1; }
+.he_admin_image_field .he_admin_field { flex: 1; }
+.he_admin_form_error { font-size: 13px; }
+.he_admin_dialog_actions { justify-content: flex-end; margin-top: 17px; }
+.he_admin_order_line { display: grid; grid-template-columns: minmax(0, 1fr) 75px auto; align-items: end; gap: 8px; margin-bottom: 8px; }
+@media (max-width: 1050px) {
+  .he_admin_metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .he_admin_charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 650px) {
+  .he_admin_header_inner, .he_admin_shell { width: calc(100% - 28px); }
+  .he_admin_shell { padding-top: 20px; }
+  .he_admin_brand { font-size: 14px; }
+  .he_admin_brand_sub { font-size: 10px; }
+  .he_admin_header_nav { gap: 5px; }
+  .he_admin_metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .he_admin_charts, .he_admin_fields { grid-template-columns: minmax(0, 1fr); }
+  .he_admin_chart { height: 210px; }
+  .he_admin_tabs { gap: 13px; }
+  .he_admin_toolbar, .he_admin_pagination { padding-inline: 12px; }
 }

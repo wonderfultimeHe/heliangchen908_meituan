@@ -1,0 +1,111 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：gpt-6.2-sol -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园商家后台 · 美团校园生活</title>
+  <link rel="icon" href="/images/waimai.png">
+  <link rel="stylesheet" href="/css/heliangchen.css">
+  <script src="/js/he_common.js" defer></script>
+  <script src="/js/echarts.min.js" defer></script>
+  <script src="/js/he_admin.js" defer></script>
+</head>
+<body class="he_admin_page">
+  <header class="he_admin_header">
+    <div class="he_admin_header_inner">
+      <a class="he_admin_brand" href="./index.html">
+        <img class="he_admin_brand_icon" src="/images/waimai.png" alt="" width="38" height="38">
+        <span>美团校园生活<small class="he_admin_brand_sub">大连东软信息学院 · 软件园校区</small></span>
+      </a>
+      <nav class="he_admin_header_nav" aria-label="站点导航">
+        <a class="he_admin_header_link" href="./home.html">查看前台</a>
+        <a href="./profile.html" class="he_admin_header_link he_admin_account" hidden></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="he_admin_shell">
+    <section class="he_admin_gate he_admin_panel" aria-live="polite">
+      <h1 class="he_admin_title">校园商家后台</h1>
+      <p class="he_admin_gate_text">正在验证管理员身份…</p>
+      <button class="he_admin_btn he_admin_switch" type="button" hidden>切换登录</button>
+      <button class="he_admin_btn he_admin_retry" type="button" hidden>重试验证</button>
+    </section>
+
+    <div class="he_admin_workspace" hidden>
+      <div class="he_admin_intro">
+        <div><h1 class="he_admin_title">校园商家后台</h1><p class="he_admin_intro_text">查看校园经营数据，管理商品与订单。</p></div>
+        <button class="he_admin_btn he_admin_refresh" type="button">刷新统计</button>
+      </div>
+      <p class="he_admin_feedback" role="status"></p>
+      <section aria-label="经营数据概览">
+        <dl class="he_admin_metrics"></dl>
+        <div class="he_admin_charts">
+          <section class="he_admin_panel he_admin_chart_panel">
+            <h2 class="he_admin_chart_title">分类经营表现</h2><p class="he_admin_chart_note">全量商品数与累计销量</p>
+            <div class="he_admin_chart he_admin_category_chart"></div>
+          </section>
+          <section class="he_admin_panel he_admin_chart_panel">
+            <h2 class="he_admin_chart_title">近 7 天订单趋势</h2><p class="he_admin_chart_note">以最近下单日为终点 · 成交额含已支付及已完成订单</p>
+            <div class="he_admin_chart he_admin_trend_chart"></div>
+          </section>
+          <section class="he_admin_panel he_admin_chart_panel">
+            <h2 class="he_admin_chart_title">订单状态分布</h2><p class="he_admin_chart_note">各状态订单数</p>
+            <div class="he_admin_chart he_admin_status_chart"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="he_admin_panel he_admin_management" aria-label="业务管理">
+        <nav class="he_admin_tabs" aria-label="切换管理实体">
+          <button class="he_admin_tab" type="button" data-he-entity="products" aria-pressed="true">商品管理</button>
+          <button class="he_admin_tab" type="button" data-he-entity="categories" aria-pressed="false">分类管理</button>
+          <button class="he_admin_tab" type="button" data-he-entity="users" aria-pressed="false">用户管理</button>
+          <button class="he_admin_tab" type="button" data-he-entity="orders" aria-pressed="false">订单管理</button>
+        </nav>
+        <div class="he_admin_toolbar">
+          <form class="he_admin_search" role="search">
+            <input class="he_admin_input he_admin_keyword" type="search" aria-label="搜索当前列表" placeholder="搜索商品名称、店铺、标签">
+            <button class="he_admin_btn" type="submit">搜索</button>
+          </form>
+          <div class="he_admin_controls">
+            <button class="he_admin_btn he_admin_reload" type="button">刷新列表</button>
+            <button class="he_admin_btn he_admin_btn_primary he_admin_add" type="button">新增商品</button>
+          </div>
+        </div>
+        <p class="he_admin_list_message" role="status"></p>
+        <div class="he_admin_table_wrap" tabindex="0" aria-label="管理列表，可横向滚动">
+          <table class="he_admin_table">
+            <thead class="he_admin_thead"></thead>
+            <tbody class="he_admin_tbody"></tbody>
+          </table>
+        </div>
+        <div class="he_admin_pagination">
+          <span class="he_admin_page_info"></span>
+          <div class="he_admin_controls">
+            <label class="he_admin_size_label">每页
+              <select class="he_admin_input he_admin_size"><option>5</option><option selected>10</option><option>20</option><option>50</option></select>
+            </label>
+            <button class="he_admin_btn he_admin_prev" type="button">上一页</button>
+            <button class="he_admin_btn he_admin_next" type="button">下一页</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog class="he_admin_dialog" aria-label="编辑管理记录">
+    <form class="he_admin_form">
+      <div class="he_admin_dialog_head"><h2 class="he_admin_dialog_title"></h2>
+        <button class="he_admin_btn he_admin_dismiss" type="button" aria-label="关闭弹窗">关闭</button></div>
+      <div class="he_admin_fields"></div>
+      <p class="he_admin_form_error" role="alert"></p>
+      <div class="he_admin_dialog_actions">
+        <button class="he_admin_btn he_admin_dismiss" type="button">取消</button>
+        <button class="he_admin_btn he_admin_btn_primary he_admin_submit" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
