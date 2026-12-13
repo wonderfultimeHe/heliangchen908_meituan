@@ -34,9 +34,9 @@ function he_formatCents(he_cents) {
 }
 
 function he_imgSrc(he_filename) {
-  if (!he_filename) return '/images/rice.png';
-  if (he_filename.startsWith('/')) return he_filename;
-  return `/images/${encodeURIComponent(he_filename)}`;
+  const he_file = String(he_filename || '').replace(/^\/images\//, '');
+  return /^[a-zA-Z0-9_.-]+\.(?:png|jpe?g|svg|webp)$/i.test(he_file)
+    ? `/images/${he_file}` : '/images/rice.png';
 }
 
 function he_getToken() {
@@ -164,21 +164,19 @@ function he_renderBottomNav(he_activeKey) {
   if (!he_nav) return;
 
   const he_tabs = [
-    { key: 'home', href: './home.html', label: '首页', glyph: '&#xe0f8;' },
-    { key: 'video', href: './video.html', label: '视频', glyph: '&#xe485;' },
+    { key: 'home', href: './home.html', label: '首页', img: 'he_home.svg' },
+    { key: 'video', href: './video.html', label: '视频', img: 'he_video.svg' },
     { key: 'ai', href: './ai.html', label: '小团', img: 'xiaotuan.png' },
-    { key: 'cart', href: './cart.html', label: '购物车', glyph: '&#xe15f;' },
-    { key: 'profile', href: './profile.html', label: '我的', glyph: '&#xe167;' }
+    { key: 'cart', href: './cart.html', label: '购物车', img: 'he_cart.svg' },
+    { key: 'profile', href: './profile.html', label: '我的', img: 'he_smile.svg' }
   ];
 
   he_nav.innerHTML = he_tabs.map((he_tab) => {
     const he_isActive = he_tab.key === he_activeKey;
-    let he_graphic = `<span class="he_bottom_icon_wrap"><i class="he_glyph" aria-hidden="true">${he_tab.glyph}</i></span>`;
-    if (he_tab.img) {
-      he_graphic = `<span class="he_bottom_ai_wrap"><img src="${he_imgSrc(he_tab.img)}" alt=""></span>`;
-    } else if (he_isActive && he_tab.key === 'home' && document.querySelector('.he_home_shell')) {
-      he_graphic = '<span class="he_home_indicator"><img src="/images/i-circle-arrow-down.svg" alt=""></span>';
-    }
+    const he_homeActive = he_isActive && he_tab.key === 'home' && document.querySelector('.he_home_shell');
+    const he_wrap = he_homeActive ? 'he_home_indicator' : he_tab.key === 'ai' ? 'he_bottom_ai_wrap' : 'he_bottom_icon_wrap';
+    const he_icon = he_homeActive ? 'he_down.svg' : he_tab.img;
+    const he_graphic = `<span class="${he_wrap}"><img src="${he_imgSrc(he_icon)}" alt=""></span>`;
     const he_badge = he_tab.key === 'cart' ? '<span class="he_cart_badge" hidden></span>' : '';
     return `<a class="he_bottom_link${he_isActive ? ' he_bottom_active' : ''}" href="${he_tab.href}"${he_isActive ? ' aria-current="page"' : ''}>${he_graphic}${he_badge}<span>${he_tab.label}</span></a>`;
   }).join('');

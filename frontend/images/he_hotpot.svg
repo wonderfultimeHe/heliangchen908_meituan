@@ -1,0 +1,14 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6 -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <defs>
+  <linearGradient id="he_red" x2="0.3" y2="1">
+  <stop stop-color="#ff7541"/>
+  <stop offset="1" stop-color="#ee1840"/>
+  </linearGradient>
+  </defs>
+  <path d="M5 36H59M21 56h22" stroke="#913815" stroke-width="7" stroke-linecap="round"/>
+  <path fill="url(#he_red)" d="M7 28h50q-1 25-25 25T7 28Z"/>
+  <ellipse fill="#f25316" stroke="#ffd050" stroke-width="4" cx="32" cy="28" rx="24" ry="8"/>
+  <path stroke="#ff9918" stroke-linecap="round" stroke-width="3" fill="none" d="M20 13q5-5 0-9m13 9q5-5 0-9m13 9q5-5 0-9"/>
+  <path fill="#ffec9f" d="M26 28 28 15h8l2 13Z"/>
+</svg>

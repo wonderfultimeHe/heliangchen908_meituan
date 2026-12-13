@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_homeState = {
@@ -31,9 +31,9 @@ function he_openPlaceModal() {
 
   he_openModal(
     '切换校园收货/自提点',
-    `<form class="he_place_form" style="display:flex;flex-direction:column;gap:10px;">
+    `<form class="he_place_form">
       <input class="he_input_field" name="place" required maxlength="60" value="${he_escapeHtml(he_getPlace())}" placeholder="输入校园地点">
-      <div style="display:flex;flex-wrap:wrap;gap:6px;">${he_chips}</div>
+      <div class="he_suggestions">${he_chips}</div>
       <button type="submit" class="he_primary_btn">保存地址</button>
     </form>`
   );
@@ -58,12 +58,12 @@ function he_openPlaceModal() {
 }
 
 const he_categoryArt = {
-  'tea.jpg': 'he_bubbletea.png',
-  'stirfry.jpg': 'he_pan.png',
-  'pizza.jpg': 'he_pizza.png',
-  'hotpot.jpg': 'he_hotpot.png',
-  'fruit.jpg': 'he_fruit.png',
-  'coffee.jpg': 'he_coffee.png'
+  'tea.jpg': 'he_bubbletea.svg',
+  'stirfry.jpg': 'he_pan.svg',
+  'pizza.jpg': 'he_pizza.svg',
+  'hotpot.jpg': 'he_hotpot.svg',
+  'fruit.jpg': 'he_fruit.svg',
+  'coffee.jpg': 'he_coffee.svg'
 };
 
 function he_renderCategories(he_categories) {
@@ -77,29 +77,29 @@ function he_renderCategories(he_categories) {
     ['外卖', 'kangaroo.png', he_categoryUrl('校园简餐')],
     ['团购', 'ticket.png', he_categoryUrl('周末聚餐')],
     ['酒店/旅行', 'hotelicon.png', he_categoryUrl('周边住宿')],
-    ['闪购', 'fast.png', './list.html?sort=price_asc'],
-    ['领券中心', 'gift3.png', './profile.html#coupon'],
+    ['闪购', 'he_fast.svg', './list.html?sort=price_asc'],
+    ['领券中心', 'he_gift_color.svg', './profile.html#coupon'],
     ['美食', 'cutlery.png', './list.html'],
-    ['茶饮果饮', 'he_bubbletea.png', he_categoryUrl('茶饮果饮'), '人气'],
-    ['咖啡烘焙', 'he_coffee.png', he_categoryUrl('咖啡烘焙')],
+    ['茶饮果饮', 'he_bubbletea.svg', he_categoryUrl('茶饮果饮'), '人气'],
+    ['咖啡烘焙', 'he_coffee.svg', he_categoryUrl('咖啡烘焙')],
     ['拼好饭', 'rice.png', './list.html?kw=饭'],
-    ['视频探店', 'cat.png', './video.html'],
-    ['现炒小馆', 'he_pan.png', he_categoryUrl('现炒小馆')],
-    ['西式快餐', 'he_pizza.png', he_categoryUrl('西式快餐')],
-    ['水果零食', 'he_fruit.png', he_categoryUrl('鲜果零食')],
-    ['校园优选', 'tree.png', './list.html?sort=rating', '高分'],
-    ['更多服务', 'i-grid-2x2.svg', '']
+    ['视频探店', 'he_cat.svg', './video.html'],
+    ['现炒小馆', 'he_pan.svg', he_categoryUrl('现炒小馆')],
+    ['西式快餐', 'he_pizza.svg', he_categoryUrl('西式快餐')],
+    ['水果零食', 'he_fruit.svg', he_categoryUrl('鲜果零食')],
+    ['校园优选', 'he_tree.svg', './list.html?sort=rating', '高分'],
+    ['更多服务', 'he_grid.svg', '']
   ].map(([he_name, he_icon, he_href, he_badge]) => ({
     name: he_name, icon: he_icon, href: he_href, badge: he_badge
   }));
   he_catalog.push(
-    { name: '全部分类', icon: 'fast.png', href: './list.html' },
-    { name: '我的订单', icon: 'i-clipboard-list.svg', href: './profile.html#orders' },
-    { name: '收藏', icon: 'i-star.svg', href: './profile.html#favorites' },
-    { name: '浏览记录', icon: 'i-history.svg', href: './profile.html#history' },
+    { name: '全部分类', icon: 'he_fast.svg', href: './list.html' },
+    { name: '我的订单', icon: 'he_orders.svg', href: './profile.html#orders' },
+    { name: '收藏', icon: 'he_star.svg', href: './profile.html#favorites' },
+    { name: '浏览记录', icon: 'he_history.svg', href: './profile.html#history' },
     { name: '问小团', icon: 'xiaotuan.png', href: './ai.html' },
-    { name: '校园客服', icon: 'i-headset.svg', href: './ai.html?persona=support' },
-    { name: '项目导航', icon: 'i-menu.svg', href: './index.html' }
+    { name: '校园客服', icon: 'he_headset.svg', href: './ai.html?persona=support' },
+    { name: '项目导航', icon: 'he_menu.svg', href: './index.html' }
   );
   const he_groups = [he_shortcuts];
   for (let he_i = 0; he_i < he_catalog.length; he_i += 15) {
@@ -136,7 +136,7 @@ function he_moveSlide(he_nextIndex) {
   he_homeState.slideIndex = (he_nextIndex + he_homeState.slideCount) % he_homeState.slideCount;
   const he_track = document.querySelector('.he_carousel_track');
   if (he_track) {
-    he_track.style.transform = `translateX(-${he_homeState.slideIndex * 100}%)`;
+    he_track.dataset.slideIndex = String(he_homeState.slideIndex);
   }
   document.querySelectorAll('.he_carousel_dot').forEach((he_dot, he_idx) => {
     he_dot.classList.toggle('he_carousel_dot_active', he_idx === he_homeState.slideIndex);
@@ -159,11 +159,11 @@ function he_renderCarousel(he_products) {
 
   if (!he_slides.length) {
     he_box.innerHTML = '';
-    he_box.style.display = 'none';
+    he_box.hidden = true;
     return;
   }
 
-  he_box.style.display = 'block';
+  he_box.hidden = false;
   he_homeState.slideCount = he_slides.length;
   he_homeState.slideIndex = 0;
 
@@ -239,10 +239,10 @@ function he_renderDeals(he_products) {
     .slice(0, 2);
 
   if (!he_picks.length) {
-    he_deals.style.display = 'none';
+    he_deals.hidden = true;
     return [];
   }
-  he_deals.style.display = 'block';
+  he_deals.hidden = false;
 
   he_deals.innerHTML = `
     <a class="he_deals_head" href="./list.html?sort=price_asc">
@@ -304,7 +304,7 @@ function he_renderFeed(he_products) {
   if (!he_feed) return;
 
   if (!he_products.length) {
-    he_feed.innerHTML = `<div style="grid-column:1/-1;">${he_renderEmptyState('当前暂无在售校园商品')}</div>`;
+    he_feed.innerHTML = `<div class="he_feed_message">${he_renderEmptyState('当前暂无在售校园商品')}</div>`;
     return;
   }
 
@@ -436,7 +436,7 @@ async function he_initHome() {
   } catch (he_err) {
     const he_feed = document.querySelector('.he_feed_grid');
     if (he_feed) {
-      he_feed.innerHTML = `<div style="grid-column:1/-1;">${he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './home.html')}</div>`;
+      he_feed.innerHTML = `<div class="he_feed_message">${he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './home.html')}</div>`;
     }
   }
 }

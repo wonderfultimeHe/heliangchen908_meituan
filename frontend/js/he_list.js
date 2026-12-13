@@ -91,7 +91,7 @@ function he_renderProducts() {
   he_toggle.disabled = !he_list.length;
   he_toggle.setAttribute('aria-pressed', String(he_grid));
   he_toggle.title = he_grid ? '切换到列表' : '切换到双列';
-  he_toggle.querySelector('img').src = he_grid ? '/images/i-menu.svg' : '/images/i-grid-2x2.svg';
+  he_toggle.querySelector('img').src = he_grid ? '/images/he_menu.svg' : '/images/he_grid.svg';
   he_stack.classList.toggle('he_feed_grid', he_grid && he_list.length > 0);
   he_stack.classList.toggle('he_list_stack', !he_grid || !he_list.length);
 

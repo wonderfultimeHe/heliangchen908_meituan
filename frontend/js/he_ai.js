@@ -36,10 +36,10 @@ const he_quickPromptsMap = {
       ['几点关门', '食堂取餐区几点关门？']
     ],
     cards: [
-      ['营业时间', '查看食堂开放时间', '软件园校区食堂取餐区几点开门和关门？', 'clock3.png'],
-      ['配送范围', '能送到哪栋楼', '美团校园外卖能送到教学楼和宿舍哪些位置？', 'house.png'],
-      ['洒漏退款', '包装破损怎么办', '如果奶茶送到宿舍包装破损洒漏怎么申请售后退款？', 'he_bubbletea.png'],
-      ['神券规则', '怎么领券和使用', '校园每日神券在哪里领取，能和特价团一起用吗？', 'gift3.png']
+      ['营业时间', '查看食堂开放时间', '软件园校区食堂取餐区几点开门和关门？', 'he_clock_color.svg'],
+      ['配送范围', '能送到哪栋楼', '美团校园外卖能送到教学楼和宿舍哪些位置？', 'he_house.svg'],
+      ['洒漏退款', '包装破损怎么办', '如果奶茶送到宿舍包装破损洒漏怎么申请售后退款？', 'he_bubbletea.svg'],
+      ['神券规则', '怎么领券和使用', '校园每日神券在哪里领取，能和特价团一起用吗？', 'he_gift_color.svg']
     ]
   }
 };
@@ -126,10 +126,10 @@ function he_appendProductRow(he_wrap, he_products) {
   he_row.innerHTML = he_products.map((he_p) => `
     <a class="he_ai_prod_chip" href="./detail.html?id=${he_p.id}">
       <img src="${he_imgSrc(he_p.image)}" alt="${he_escapeHtml(he_p.title)}">
-      <div style="min-width:0;">
-        <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${he_escapeHtml(he_p.title)}</div>
-        <div style="font-size:11px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${he_escapeHtml(he_p.shop)}</div>
-        <strong style="font-size:12.5px;color:#eb402c;">¥${he_formatYuan(he_p.price)}</strong>
+      <div class="he_ai_item_text">
+        <div class="he_ai_item_title">${he_escapeHtml(he_p.title)}</div>
+        <div class="he_ai_item_shop">${he_escapeHtml(he_p.shop)}</div>
+        <strong class="he_ai_item_price">¥${he_formatYuan(he_p.price)}</strong>
       </div>
     </a>
   `).join('');
@@ -373,20 +373,20 @@ async function he_loadDocuments() {
   try {
     const he_docs = (await he_api('/ai/documents')) || [];
     if (!he_docs.length) {
-      he_listEl.innerHTML = '<p style="font-size:12.5px;color:#6b7280;">暂无文档，请上传 .txt 或 .md 文件</p>';
+      he_listEl.innerHTML = '<p class="he_doc_empty">暂无文档，请上传 .txt 或 .md 文件</p>';
       return;
     }
     he_listEl.innerHTML = he_docs.map((he_d) => `
       <div class="he_doc_item">
-        <div style="min-width:0;">
-          <strong style="display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${he_escapeHtml(he_d.name)}</strong>
-          <small style="color:#6b7280;">${he_d.parts} 个片段 · ${he_d.size} 字节 · ${he_escapeHtml(he_d.vector_mode)}</small>
+        <div class="he_ai_item_text">
+          <strong class="he_doc_name">${he_escapeHtml(he_d.name)}</strong>
+          <small class="he_doc_meta">${he_d.parts} 个片段 · ${he_d.size} 字节 · ${he_escapeHtml(he_d.vector_mode)}</small>
         </div>
-        <button type="button" class="he_secondary_btn" data-del-doc="${he_d.id}" style="padding:3px 9px;font-size:11.5px;">删除</button>
+        <button type="button" class="he_secondary_btn" data-del-doc="${he_d.id}">删除</button>
       </div>
     `).join('');
   } catch (he_err) {
-    he_listEl.innerHTML = `<p style="color:#dc2626;font-size:12.5px;">加载失败：${he_escapeHtml(he_err.message)}</p>`;
+    he_listEl.innerHTML = `<p class="he_doc_error">加载失败：${he_escapeHtml(he_err.message)}</p>`;
   }
 }
 
@@ -395,11 +395,11 @@ function he_renderRagSources(he_sources) {
   if (!he_box) return;
   he_box.innerHTML = (he_sources || []).map((he_s, he_idx) => `
     <div class="he_cite_card" data-cite-card="${he_idx + 1}">
-      <div style="display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px;">
+      <div class="he_cite_head">
         <span>[${he_idx + 1}] ${he_escapeHtml(he_s.docName)}</span>
-        <span style="color:#b45309;">相似度 ${he_s.score}</span>
+        <span class="he_cite_score">相似度 ${he_s.score}</span>
       </div>
-      <p style="color:#374151;">${he_escapeHtml(he_s.text)}</p>
+      <p class="he_cite_text">${he_escapeHtml(he_s.text)}</p>
     </div>
   `).join('');
 }
@@ -411,18 +411,18 @@ function he_renderReviewResult(he_data) {
   const he_sentLabels = { positive: '正面好评', negative: '负面差评', mixed: '褒贬混合', neutral: '中性含糊' };
   const he_pct = Math.round(Number(he_r.confidence || 0) * 100);
   const he_aspectsHtml = (he_r.aspects || []).map((he_a) => `<span class="he_tag_chip">${he_escapeHtml(he_a)}</span>`).join('');
-  const he_entitiesHtml = (he_r.entities || []).map((he_e) => `<span class="he_tag_chip">${he_escapeHtml(he_e.name)} (${he_escapeHtml(he_e.type)})</span>`).join('') || '<span style="font-size:12px;color:#9ca3af;">未识别明确实体</span>';
+  const he_entitiesHtml = (he_r.entities || []).map((he_e) => `<span class="he_tag_chip">${he_escapeHtml(he_e.name)} (${he_escapeHtml(he_e.type)})</span>`).join('') || '<span class="he_entity_empty">未识别明确实体</span>';
 
   he_box.hidden = false;
   he_box.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+    <div class="he_review_header">
       <span class="he_sentiment_pill he_sent_${he_escapeHtml(he_r.sentiment || 'neutral')}">${he_sentLabels[he_r.sentiment] || he_r.sentiment}</span>
-      <span style="font-size:12.5px;font-weight:700;">置信度 ${he_pct}%</span>
+      <span class="he_review_confidence">置信度 ${he_pct}%</span>
       <span class="he_tag_chip">${he_r.need_review ? '需人工复核' : '校验通过'}</span>
     </div>
-    <p style="font-size:13.5px;"><strong>摘要：</strong>${he_escapeHtml(he_r.summary || '')}</p>
-    <div><strong style="font-size:12.5px;">评价维度：</strong><div class="he_tags_row" style="margin-top:4px;">${he_aspectsHtml}</div></div>
-    <div><strong style="font-size:12.5px;">提取实体：</strong><div class="he_tags_row" style="margin-top:4px;">${he_entitiesHtml}</div></div>
+    <p class="he_review_summary"><strong>摘要：</strong>${he_escapeHtml(he_r.summary || '')}</p>
+    <div><strong class="he_review_label">评价维度：</strong><div class="he_tags_row">${he_aspectsHtml}</div></div>
+    <div><strong class="he_review_label">提取实体：</strong><div class="he_tags_row">${he_entitiesHtml}</div></div>
     <pre class="he_json_pre">${he_escapeHtml(JSON.stringify(he_r, null, 2))}</pre>
   `;
 }
@@ -434,12 +434,12 @@ async function he_loadReviewRuns() {
     const he_runs = (await he_api('/ai/runs?mode=review&limit=8')) || [];
     he_box.innerHTML = he_runs.map((he_run) => `
       <div class="he_cite_card">
-        <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+        <div class="he_review_run_head">
           <span class="he_sentiment_pill he_sent_${he_escapeHtml(he_run.result?.sentiment || 'neutral')}">${he_escapeHtml(he_run.result?.sentiment || '-')}</span>
-          <small style="color:#9ca3af;">${he_escapeHtml(he_run.model || '')}</small>
+          <small class="he_review_model">${he_escapeHtml(he_run.model || '')}</small>
         </div>
-        <div style="font-size:12.5px;color:#1f2329;">“${he_escapeHtml(he_run.input_text)}”</div>
-        <div style="font-size:12px;color:#6b7280;margin-top:3px;">摘要：${he_escapeHtml(he_run.result?.summary || '')}</div>
+        <div class="he_review_input_text">“${he_escapeHtml(he_run.input_text)}”</div>
+        <div class="he_review_run_summary">摘要：${he_escapeHtml(he_run.result?.summary || '')}</div>
       </div>
     `).join('');
   } catch (he_err) {
@@ -525,7 +525,7 @@ async function he_initAi() {
     const he_curr = he_aiState.sessions.find((he_s) => he_s.id === he_aiState.sessionId);
     he_openModal(
       '重命名对话',
-      `<form class="he_rename_form" style="display:flex;flex-direction:column;gap:10px;">
+      `<form class="he_rename_form">
         <input class="he_input_field" name="title" required maxlength="40" value="${he_escapeHtml(he_curr?.title || '')}">
         <button type="submit" class="he_primary_btn">保存</button>
       </form>`

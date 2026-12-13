@@ -69,11 +69,11 @@ function he_renderDetail(he_data) {
           <strong>${he_escapeHtml(he_c.nickname || '校园用户')}</strong>
           <span class="he_comment_stars">${he_renderStars(he_c.rating)}</span>
         </div>
-        <p style="font-size:13.5px;color:#374151;">${he_escapeHtml(he_c.content)}</p>
-        <small style="font-size:11.5px;color:#9ca3af;">${he_escapeHtml(he_c.created_at)}</small>
+        <p class="he_comment_text">${he_escapeHtml(he_c.content)}</p>
+        <small class="he_comment_time">${he_escapeHtml(he_c.created_at)}</small>
       </div>
     `).join('')
-    : '<p style="font-size:13px;color:#6b7280;">暂无同学评价，欢迎成为首位评价者。</p>';
+    : '<p class="he_detail_empty">暂无同学评价，欢迎成为首位评价者。</p>';
 
   const he_relatedHtml = Array.isArray(he_data.recommendations) && he_data.recommendations.length
     ? he_data.recommendations.map((he_r) => `
@@ -86,7 +86,7 @@ function he_renderDetail(he_data) {
         </div>
       </a>
     `).join('')
-    : '<p style="font-size:13px;color:#6b7280;">暂无相关推荐</p>';
+    : '<p class="he_detail_empty">暂无相关推荐</p>';
 
   he_main.innerHTML = `
     <img class="he_detail_hero" src="${he_imgSrc(he_data.image)}" alt="${he_escapeHtml(he_data.title)}">
@@ -94,7 +94,7 @@ function he_renderDetail(he_data) {
     <section class="he_detail_card">
       <div class="he_detail_price_bar">
         <div class="he_price_group">
-          <strong class="he_detail_price_main"><small style="font-size:15px;">¥</small>${he_formatYuan(he_data.price)}</strong>
+          <strong class="he_detail_price_main"><small>¥</small>${he_formatYuan(he_data.price)}</strong>
           ${he_data.original_price > he_data.price ? `<del class="he_price_old">¥${he_formatYuan(he_data.original_price)}</del>` : ''}
         </div>
         <span class="he_detail_discount">${he_discount}</span>
@@ -108,7 +108,7 @@ function he_renderDetail(he_data) {
       </div>
       ${he_tagsHtml}
       <a class="he_shop_banner" href="./list.html?kw=${encodeURIComponent(he_data.shop)}">
-        <img src="/images/i-store.svg" alt="" width="23" height="23">
+        <img src="/images/he_store.svg" alt="" width="23" height="23">
         <div>
           <div class="he_shop_name">${he_escapeHtml(he_data.shop)}</div>
           <div class="he_shop_addr">${he_escapeHtml(he_data.address || '大连东软信息学院软件园校区')}</div>
@@ -118,17 +118,17 @@ function he_renderDetail(he_data) {
     </section>
 
     <section class="he_detail_card">
-      <h3 style="font-size:15px;font-weight:700;">商品介绍</h3>
-      <p style="font-size:14px;color:#374151;">${he_escapeHtml(he_data.description || '校园精选商家直供，品质保障。')}</p>
+      <h3 class="he_detail_heading">商品介绍</h3>
+      <p class="he_detail_description">${he_escapeHtml(he_data.description || '校园精选商家直供，品质保障。')}</p>
     </section>
 
     <section class="he_detail_card">
-      <h3 style="font-size:15px;font-weight:700;">同学评价 (${Array.isArray(he_data.comments) ? he_data.comments.length : 0})</h3>
+      <h3 class="he_detail_heading">同学评价 (${Array.isArray(he_data.comments) ? he_data.comments.length : 0})</h3>
       <div class="he_comment_list">${he_commentsHtml}</div>
 
       <form class="he_comment_form">
         <div class="he_star_picker" role="group" aria-label="选择评分">
-          <span style="font-size:13px;color:#4b5563;">我的评分：</span>
+          <span class="he_score_label">我的评分：</span>
           ${[1, 2, 3, 4, 5].map((he_n) => `<button type="button" class="he_star_btn${he_n === he_detailState.rating ? ' he_star_selected' : ''}" data-star="${he_n}">${he_n}★</button>`).join('')}
         </div>
         <textarea class="he_textarea" name="content" required maxlength="300" placeholder="写下你的真实校园用餐体验（提交前请先登录）"></textarea>
@@ -137,7 +137,7 @@ function he_renderDetail(he_data) {
     </section>
 
     <section class="he_detail_card">
-      <h3 style="font-size:15px;font-weight:700;">同校相关推荐</h3>
+      <h3 class="he_detail_heading">同校相关推荐</h3>
       <div class="he_related_grid">${he_relatedHtml}</div>
     </section>
   `;

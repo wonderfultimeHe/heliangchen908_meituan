@@ -1,7 +1,8 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 const he_express = require('express');
+const he_path = require('node:path');
 const he_cors = require('cors');
 const { he_config } = require('./config/he_env');
 const { he_initializeDatabase } = require('./config/he_db');
@@ -16,6 +17,8 @@ const he_app = he_express();
 
 he_app.use(he_cors());
 he_app.use(he_express.json({ limit: '1mb' }));
+// 页面单独归档，仍可用 /、/home.html 等原有地址访问。
+he_app.use(he_express.static(he_path.join(he_config.frontendDir, 'html')));
 he_app.use(he_express.static(he_config.frontendDir));
 he_app.use('/api', he_healthRoutes);
 he_app.use('/api/user', he_userRoutes);

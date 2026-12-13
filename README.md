@@ -12,7 +12,7 @@
 
 ## 一、技术架构
 
-- **前端（`frontend/`）**：原生 HTML5、CSS3（Flexbox / Grid、CSS3 过渡与关键帧动画）、原生 JavaScript（ES6+）、HTML5 Canvas 动画、本地字体图标与 SVG/PNG 本地素材，零框架、零 CDN 外链。
+- **前端（`frontend/`）** 使用原生 HTML5、CSS3、JavaScript（ES6+）和 Canvas。导航与分类使用自绘 SVG 和 PNG 图标，品牌标志和商品照片使用本地文件。页面无需图标库、图标字体或 CDN，首页轮播由原生 JavaScript 实现。
 - **后端（`backend/`）**：Node.js v24+ & Express（RESTful + MVC 分层架构），统一 JSON 响应格式 `{ "code": 0, "msg": "ok", "data": ... }`，服务端口固定为 **`8908`**。
 - **数据库（路径 A）**：SQLite（`sql.js` 纯 JS/WASM 驱动，跨平台免编译），配置通过 `backend/.env` 管理。
 
@@ -25,16 +25,26 @@
 ├── heliangchen_prompt.md     # AI 提示词记录（追加模式）
 ├── start.bat                 # Windows 一键启动后台脚本
 ├── .gitignore                # Git 忽略清单（排除 node_modules 与 .env）
-├── frontend/                 # 前端静态资源根目录（express.static 托管）
-│   ├── index.html            # 项目门户首页（含 Canvas 背景动画与页面导航）
-│   ├── admin.html            # 商家后台（经营仪表盘与四实体管理）
+├── frontend/                 # Express 托管的前端目录
+│   ├── html/                 # 全部 11 个页面
+│   │   ├── index.html        # 项目门户首页
+│   │   ├── home.html         # 校园客户端首页
+│   │   ├── list.html         # 商品列表
+│   │   ├── detail.html       # 商品详情
+│   │   ├── cart.html         # 购物车与结算
+│   │   ├── profile.html      # 个人中心
+│   │   ├── video.html        # 探店
+│   │   ├── ai.html           # 小团
+│   │   ├── login.html        # 登录
+│   │   ├── register.html     # 注册
+│   │   └── admin.html        # 商家后台
 │   ├── css/
 │   │   └── heliangchen.css   # 全局样式表（he_ 类前缀，无 ID 选择器）
-│   ├── js/
+│   ├── js/                   # 全部前端脚本
+│   │   ├── he_common.js      # 接口请求、导航与共用交互
 │   │   ├── he_admin.js       # 后台鉴权、表单与图表数据
 │   │   └── echarts.min.js    # Apache ECharts 本地发行脚本
-│   ├── fonts/                # 本地图标字体（lucide-nav.woff2）
-│   ├── images/               # 本地商品图、图标与 SVG
+│   ├── images/               # 商品照片、品牌图片、彩色图标和线条图标
 │   └── media/                # 本地演示视频
 └── backend/                  # Express 后端服务
     ├── app.js                # 服务入口
@@ -49,6 +59,8 @@
     ├── utils/                # 统一响应等工具函数
     └── data/                 # SQLite 建表、迁移脚本及本地数据库
 ```
+
+Express 将 `frontend/html/` 映射到站点根路径，原有的 `/`、`/home.html` 和 `/admin.html` 等地址继续有效。页面统一从 `/css/`、`/js/`、`/images/` 和 `/media/` 加载资源。后端代码按 MVC 分层管理。
 
 ## 三、本地运行步骤
 
@@ -78,6 +90,7 @@ npm.cmd ci --registry=https://registry.npmmirror.com
 
 ### 4. 访问验证
 - 门户首页：`http://localhost:8908/`
+- 手机客户端 `http://localhost:8908/home.html`
 - 商家后台：`http://localhost:8908/admin.html`
 - 后端健康检查接口：`http://localhost:8908/api/health`
 

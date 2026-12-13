@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_profileState = { user: null, orders: [], products: [], ready: false, error: '' };
@@ -90,7 +90,7 @@ function he_orderCards(he_orders) {
           <span class="he_order_status he_status_${he_escapeHtml(he_order.status)}">${he_escapeHtml(he_label)}</span>
         </div>
         <div class="he_order_items">${he_itemsHtml}</div>
-        ${he_order.remark ? `<div style="font-size:12px;color:#6b7280;">备注：${he_escapeHtml(he_order.remark)}</div>` : ''}
+        ${he_order.remark ? `<div class="he_order_note">备注：${he_escapeHtml(he_order.remark)}</div>` : ''}
         <div class="he_order_foot">
           <span>${he_escapeHtml(he_order.created_at)}</span>
           <span>合计：<strong class="he_price_now">¥${he_formatCents(he_order.total_cents)}</strong></span>
@@ -111,7 +111,7 @@ function he_renderLocalProductList(he_storageKey, he_emptyMsg, he_mode) {
   }
 
   const he_clearBtn = he_mode === 'history'
-    ? `<div style="display:flex;justify-content:flex-end;padding:10px 12px 0;">
+    ? `<div class="he_history_actions">
          <button type="button" class="he_secondary_btn he_clear_history_btn">清空浏览记录</button>
        </div>`
     : '';
