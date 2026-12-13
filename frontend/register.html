@@ -1,9 +1,9 @@
-<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>注册账号 - 美团校园生活</title>
   <link rel="icon" href="/images/waimai.png">
   <link rel="stylesheet" href="/css/heliangchen.css">
@@ -81,7 +81,7 @@
           <label class="he_auth_label">图形验证码（必填）</label>
           <div class="he_captcha_row">
             <div class="he_auth_input_wrap" style="flex:1;">
-              <input class="he_auth_input" name="captchaCode" type="text" maxlength="4" autocomplete="off" placeholder="输入右侧 4 位验证码" required>
+            <input class="he_auth_input" name="captchaCode" type="text" maxlength="4" autocomplete="off" placeholder="验证码" required>
             </div>
             <canvas class="he_captcha_canvas" width="124" height="44" aria-label="图形验证码，点击刷新"></canvas>
             <button type="button" class="he_captcha_refresh">换一张</button>
@@ -91,21 +91,18 @@
 
         <label class="he_agree_row">
           <input type="checkbox" name="agree" checked>
-          <span>注册即代表同意美团校园课程演示协议，密码将使用随机盐 scrypt 加密保存</span>
+          <span>我已阅读并同意美团校园课程演示《用户服务协议》与本地数据存储说明</span>
         </label>
 
         <button type="submit" class="he_auth_submit">注 册 账 号</button>
       </form>
 
       <div class="he_auth_links">
-        <a href="./index.html">返回导航门户</a>
+        <a href="./home.html">先逛逛</a>
         <a href="./login.html">已有账号？立即登录 ›</a>
       </div>
     </main>
 
-    <footer class="he_mobile_footer">
-      何良辰 · 24001010908 | 完整前端正则校验 + 后端加密入库
-    </footer>
   </div>
 </body>
 </html>

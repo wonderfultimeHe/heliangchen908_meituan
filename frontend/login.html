@@ -1,9 +1,9 @@
-<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini -->
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>登录 - 美团校园生活</title>
   <link rel="icon" href="/images/waimai.png">
   <link rel="stylesheet" href="/css/heliangchen.css">
@@ -14,15 +14,15 @@
   <div class="he_auth_shell">
     <header class="he_auth_topbar">
       <a class="he_topbar_back" href="./home.html" aria-label="返回首页">‹</a>
-      <a class="he_chip_link" href="./index.html">导航门户</a>
+      <a class="he_chip_link" href="./register.html">注册</a>
     </header>
 
     <section class="he_auth_brand">
       <div class="he_auth_emblem">
         <img src="/images/kangaroo.png" alt="美团校园徽标">
       </div>
-      <h1 class="he_auth_heading">欢迎登录美团</h1>
-      <p class="he_auth_sub">大连东软信息学院（软件园校区） · 校园生活服务</p>
+      <h1 class="he_auth_heading">欢迎登录美团校园</h1>
+      <p class="he_auth_sub">大连东软信息学院 · 软件园校区</p>
     </section>
 
     <main class="he_auth_card">
@@ -48,7 +48,7 @@
           <label class="he_auth_label">图形验证码</label>
           <div class="he_captcha_row">
             <div class="he_auth_input_wrap" style="flex:1;">
-              <input class="he_auth_input" name="captchaCode" type="text" maxlength="4" autocomplete="off" placeholder="输入右侧 4 位验证码" required>
+            <input class="he_auth_input" name="captchaCode" type="text" maxlength="4" autocomplete="off" placeholder="验证码" required>
             </div>
             <canvas class="he_captcha_canvas" width="124" height="44" aria-label="图形验证码，点击刷新"></canvas>
             <button type="button" class="he_captcha_refresh">换一张</button>
@@ -71,16 +71,13 @@
     </main>
 
     <section class="he_demo_box" aria-label="演示账号快捷填充">
-      <strong>课程答辩演示账号（点击快速填入）：</strong>
+      <strong>演示账号</strong>
       <div class="he_demo_btns">
-        <button type="button" class="he_demo_pill" data-demo="student">学生账号：he_student01</button>
-        <button type="button" class="he_demo_pill" data-demo="admin">管理员账号：he_admin</button>
+        <button type="button" class="he_demo_pill" data-demo="student">学生体验</button>
+        <button type="button" class="he_demo_pill" data-demo="admin">管理员体验</button>
       </div>
     </section>
 
-    <footer class="he_mobile_footer">
-      何良辰 · 24001010908 | scrypt 加盐校验 · HMAC-SHA256 Token 保活
-    </footer>
   </div>
 </body>
 </html>

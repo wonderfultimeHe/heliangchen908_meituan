@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：gpt-6.2-sol
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_storageKeys = {
@@ -8,6 +8,7 @@ const he_storageKeys = {
   place: 'he_mt_place',
   favorites: 'he_mt_favorites',
   history: 'he_mt_history',
+  listLayout: 'he_mt_list_layout',
   searchHistory: 'he_mt_search_history'
 };
 
@@ -77,6 +78,13 @@ function he_saveStorageList(he_key, he_list) {
   localStorage.setItem(he_key, JSON.stringify(he_list));
 }
 
+function he_toggleStoredId(he_key, he_id) {
+  const he_ids = he_getStorageList(he_key).map(Number);
+  const he_exists = he_ids.includes(he_id);
+  he_saveStorageList(he_key, he_exists ? he_ids.filter((he_x) => he_x !== he_id) : [he_id, ...he_ids]);
+  return !he_exists;
+}
+
 function he_getPlace() {
   return localStorage.getItem(he_storageKeys.place) || '大连东软信息学院(软件园校区)';
 }
@@ -98,6 +106,8 @@ function he_ensureToastEl() {
 
 function he_toast(he_message) {
   const he_el = he_ensureToastEl();
+  const he_container = document.querySelector('.he_modal_backdrop[open]') || document.body;
+  if (he_el.parentElement !== he_container) he_container.appendChild(he_el);
   he_el.textContent = he_message;
   he_el.classList.add('he_toast_show');
   window.clearTimeout(he_toastTimer);
@@ -155,7 +165,7 @@ function he_renderBottomNav(he_activeKey) {
 
   const he_tabs = [
     { key: 'home', href: './home.html', label: '首页', glyph: '&#xe0f8;' },
-    { key: 'list', href: './list.html', label: '分类', glyph: '&#xe07c;' },
+    { key: 'video', href: './video.html', label: '视频', glyph: '&#xe485;' },
     { key: 'ai', href: './ai.html', label: '小团', img: 'xiaotuan.png' },
     { key: 'cart', href: './cart.html', label: '购物车', glyph: '&#xe15f;' },
     { key: 'profile', href: './profile.html', label: '我的', glyph: '&#xe167;' }
@@ -163,12 +173,109 @@ function he_renderBottomNav(he_activeKey) {
 
   he_nav.innerHTML = he_tabs.map((he_tab) => {
     const he_isActive = he_tab.key === he_activeKey;
-    const he_graphic = he_tab.img
-      ? `<span class="he_bottom_ai_wrap"><img src="${he_imgSrc(he_tab.img)}" alt="${he_tab.label}"></span>`
-      : `<span class="he_bottom_icon_wrap"><i class="he_glyph" aria-hidden="true">${he_tab.glyph}</i></span>`;
-    return `<a class="he_bottom_link${he_isActive ? ' he_bottom_active' : ''}" href="${he_tab.href}"${he_isActive ? ' aria-current="page"' : ''}>${he_graphic}<span>${he_tab.label}</span></a>`;
+    let he_graphic = `<span class="he_bottom_icon_wrap"><i class="he_glyph" aria-hidden="true">${he_tab.glyph}</i></span>`;
+    if (he_tab.img) {
+      he_graphic = `<span class="he_bottom_ai_wrap"><img src="${he_imgSrc(he_tab.img)}" alt=""></span>`;
+    } else if (he_isActive && he_tab.key === 'home' && document.querySelector('.he_home_shell')) {
+      he_graphic = '<span class="he_home_indicator"><img src="/images/i-circle-arrow-down.svg" alt=""></span>';
+    }
+    const he_badge = he_tab.key === 'cart' ? '<span class="he_cart_badge" hidden></span>' : '';
+    return `<a class="he_bottom_link${he_isActive ? ' he_bottom_active' : ''}" href="${he_tab.href}"${he_isActive ? ' aria-current="page"' : ''}>${he_graphic}${he_badge}<span>${he_tab.label}</span></a>`;
   }).join('');
+  if (he_activeKey !== 'cart') he_refreshCartBadge();
 }
+
+function he_showCartCount(he_items) {
+  const he_badge = document.querySelector('.he_cart_badge');
+  if (!he_badge) return;
+  const he_count = he_items.reduce((he_sum, he_item) => he_sum + he_item.qty, 0);
+  he_badge.hidden = !he_count;
+  he_badge.textContent = he_count > 99 ? '99+' : String(he_count);
+}
+
+async function he_refreshCartBadge() {
+  if (!he_getToken()) return he_showCartCount([]);
+  try {
+    const he_cart = await he_api('/cart', { redirectOn401: false });
+    he_showCartCount(he_cart.list);
+  } catch {
+    he_showCartCount([]);
+  }
+}
+
+function he_productGridHtml(he_products) {
+  return he_products.map((he_p) => `
+    <article class="he_prod_card">
+      <a class="he_prod_link" href="./detail.html?id=${he_p.id}">
+        <img class="he_prod_cover" loading="lazy" src="${he_imgSrc(he_p.image)}" alt="">
+        <div class="he_prod_body">
+          <h3 class="he_prod_title">${he_escapeHtml(he_p.title)}</h3>
+          <div class="he_prod_shop">${he_escapeHtml(he_p.shop)}</div>
+          <div class="he_prod_stats">
+            <strong>★ ${Number(he_p.rating).toFixed(1)}</strong>
+            <span>已售 ${he_p.sales}</span>
+          </div>
+        </div>
+      </a>
+      <div class="he_prod_price_row">
+        <div class="he_price_group">
+          <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_p.price)}</strong>
+          ${he_p.original_price > he_p.price ? `<del class="he_price_old">¥${he_formatYuan(he_p.original_price)}</del>` : ''}
+        </div>
+        <button type="button" class="he_quick_add_btn" data-add-id="${he_p.id}" aria-label="加购${he_escapeHtml(he_p.title)}">+</button>
+      </div>
+    </article>
+  `).join('');
+}
+
+function he_productListHtml(he_list) {
+  return he_list.map((he_p) => `
+    <article class="he_list_card">
+      <a href="./detail.html?id=${he_p.id}">
+        <img class="he_list_thumb" src="${he_imgSrc(he_p.image)}" alt="${he_escapeHtml(he_p.title)}">
+      </a>
+      <div class="he_list_info">
+        <a class="he_list_title" href="./detail.html?id=${he_p.id}">${he_escapeHtml(he_p.title)}</a>
+        <div class="he_prod_stats">
+          <strong>★ ${Number(he_p.rating).toFixed(1)}</strong>
+          <span>已售 ${he_p.sales}</span>
+          <span>${he_escapeHtml(he_p.category_name)}</span>
+        </div>
+        <div class="he_list_meta">${he_escapeHtml(he_p.shop)} · ${he_escapeHtml(he_p.address)}</div>
+        <div class="he_list_footer">
+          <div class="he_price_group">
+            <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_p.price)}</strong>
+            ${he_p.original_price > he_p.price ? `<del class="he_price_old">¥${he_formatYuan(he_p.original_price)}</del>` : ''}
+          </div>
+          <button type="button" class="he_quick_add_btn" data-add-id="${he_p.id}" aria-label="加购${he_escapeHtml(he_p.title)}">+</button>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function he_bindQuickAdd(he_container, he_onAdd = he_refreshCartBadge) {
+  he_container.addEventListener('click', async (he_event) => {
+    const he_addBtn = he_event.target.closest('[data-add-id]');
+    if (!he_addBtn) return;
+    he_addBtn.disabled = true;
+    try {
+      await he_api('/cart', { method: 'POST', body: { product_id: Number(he_addBtn.dataset.addId), qty: 1 } });
+      he_toast('已加入购物车');
+      await he_onAdd();
+    } catch (he_error) {
+      he_toast(he_error.message);
+    } finally {
+      he_addBtn.disabled = false;
+    }
+  });
+}
+
+window.addEventListener('pageshow', (he_event) => {
+  if (he_event.persisted && document.querySelector('.he_cart_badge') && !document.querySelector('.he_cart_main')) {
+    he_refreshCartBadge();
+  }
+});
 
 function he_initScrollHelpers() {
   const he_sticky = document.querySelector('.he_sticky_search');
@@ -195,12 +302,12 @@ function he_initScrollHelpers() {
 }
 
 function he_ensureModal() {
-  let he_backdrop = document.querySelector('.he_modal_backdrop');
+  let he_backdrop = document.querySelector('.he_action_sheet');
   if (!he_backdrop) {
-    he_backdrop = document.createElement('div');
-    he_backdrop.className = 'he_modal_backdrop';
+    he_backdrop = document.createElement('dialog');
+    he_backdrop.className = 'he_modal_backdrop he_action_sheet';
     he_backdrop.innerHTML = [
-      '<div class="he_modal_box" role="dialog" aria-modal="true">',
+      '<div class="he_modal_box">',
       '  <div class="he_modal_head">',
       '    <h3 class="he_modal_title"></h3>',
       '    <button type="button" class="he_modal_close" aria-label="关闭弹窗">×</button>',
@@ -225,27 +332,85 @@ function he_openModal(he_title, he_bodyHtml) {
   const he_bodyEl = he_backdrop.querySelector('.he_modal_body');
   if (he_titleEl) he_titleEl.textContent = he_title;
   if (he_bodyEl) he_bodyEl.innerHTML = he_bodyHtml;
-  he_backdrop.classList.add('he_modal_open');
+  he_backdrop.setAttribute('aria-label', he_title);
+  if (!he_backdrop.open) he_backdrop.showModal();
 }
 
 function he_closeModal() {
-  const he_backdrop = document.querySelector('.he_modal_backdrop');
+  const he_backdrop = document.querySelector('.he_action_sheet');
   if (he_backdrop) {
-    he_backdrop.classList.remove('he_modal_open');
+    he_backdrop.close();
   }
 }
 
-function he_renderUserBadge(he_selector) {
-  const he_el = document.querySelector(he_selector);
-  if (!he_el) return;
-  const he_user = he_getUser();
-  if (he_user && he_getToken()) {
-    he_el.textContent = he_user.nickname || he_user.username || '已登录';
-    he_el.setAttribute('href', './profile.html');
-  } else {
-    he_el.textContent = '登录';
-    he_el.setAttribute('href', './login.html');
+function he_orderTotals(he_items) {
+  let he_cents = 0;
+  let he_original = 0;
+  let he_quantity = 0;
+  for (const he_item of he_items) {
+    he_cents += Math.round(he_item.price * 100) * he_item.qty;
+    he_original += Math.round((he_item.original_price ?? he_item.price) * 100) * he_item.qty;
+    he_quantity += he_item.qty;
   }
+  return { cents: he_cents, saved: he_original - he_cents, qty: he_quantity };
+}
+
+function he_confirmOrder(he_items, he_payload, he_afterOrder) {
+  const he_sum = he_orderTotals(he_items);
+  const he_direct = he_payload.product_id !== undefined;
+  const he_lines = he_items.map((he_item) => `
+    <div class="he_confirm_row">
+      <img src="${he_imgSrc(he_item.image)}" alt="">
+      <div><strong>${he_escapeHtml(he_item.title)}</strong>
+        <small>${he_escapeHtml(he_item.shop)}</small><small>${he_escapeHtml(he_item.address)}</small>
+      </div>
+      <div><strong>¥${he_formatCents(Math.round(he_item.price * 100) * he_item.qty)}</strong><small>× ${he_item.qty}</small></div>
+    </div>`).join('');
+  he_openModal('确认订单', `
+    <form class="he_order_sheet ${he_direct ? 'he_quick_order_form' : 'he_cart_checkout_form'}">
+      <div class="he_confirm_items">${he_lines}</div>
+      <label>订单备注<input class="he_input_field" name="remark" maxlength="80" placeholder="口味、取餐时间等（选填）"></label>
+      <div class="he_confirm_summary">
+        <span>共 ${he_sum.qty} 件${he_sum.saved > 0 ? ` · 已省 ¥${he_formatCents(he_sum.saved)}` : ''}</span>
+        <span>应付 <strong>¥${he_formatCents(he_sum.cents)}</strong></span>
+      </div>
+      <p role="alert" class="he_order_error" hidden></p>
+      <button type="submit" class="he_primary_btn">提交订单</button>
+    </form>`);
+  const he_form = document.querySelector('.he_order_sheet');
+  he_form.addEventListener('submit', async (he_event) => {
+    he_event.preventDefault();
+    const he_btn = he_form.querySelector('[type="submit"]');
+    if (he_btn.disabled) return;
+    const he_alert = he_form.querySelector('.he_order_error');
+    he_alert.hidden = true;
+    he_btn.disabled = true;
+    try {
+      const he_order = await he_api('/orders', {
+        method: 'POST',
+        body: { ...he_payload, expected_total_cents: he_sum.cents, remark: he_form.elements.remark.value.trim() }
+      });
+      he_openModal('下单成功', `<div class="he_order_sheet">
+        <div class="he_confirm_summary">待支付 <strong>¥${he_formatCents(he_order.total_cents)}</strong></div>
+        <small>订单号　${he_escapeHtml(he_order.order_no)}</small>
+        <a class="he_primary_btn" href="./profile.html#orders">查看我的订单</a>
+        <a class="he_secondary_btn" href="./home.html">继续逛逛</a>
+      </div>`);
+      if (he_afterOrder) await he_afterOrder();
+    } catch (he_error) {
+      if ([400, 404, 409].includes(he_error.he_status)) {
+        he_openModal('请重新确认订单', `<div class="he_order_sheet">
+          <p role="alert" class="he_order_error">${he_escapeHtml(he_error.message)}</p>
+          <button type="button" class="he_primary_btn he_reload_order">刷新当前页面</button>
+        </div>`);
+        document.querySelector('.he_reload_order').addEventListener('click', () => location.reload());
+        return;
+      }
+      he_btn.disabled = false;
+      he_alert.textContent = he_error.message;
+      he_alert.hidden = false;
+    }
+  });
 }
 
 function he_renderEmptyState(he_message, he_actionText = '查看全部商品', he_actionHref = './list.html') {

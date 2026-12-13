@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_aiState = {
@@ -16,18 +16,32 @@ const he_aiState = {
 };
 
 const he_quickPromptsMap = {
-  assistant: [
-    ['东软食堂吃什么', '软件园食堂热菜与米饭推荐'],
-    ['10元以内饮品', '软件园附近10元以内好喝的奶茶柠檬水'],
-    ['周末双人聚餐', '周末和同学两个人聚餐吃火锅还是披萨好'],
-    ['早八热咖啡', '早上八点上课前买什么热拿铁或早点']
-  ],
-  support: [
-    ['食堂营业时间', '软件园校区食堂取餐区几点开门和关门？'],
-    ['校内配送范围', '美团校园外卖能送到教学楼和宿舍哪些位置？'],
-    ['撒漏怎么退款', '如果奶茶送到宿舍包装破损洒漏怎么申请售后退款？'],
-    ['每日神券规则', '校园每日神券在哪里领取，能和特价团一起用吗？']
-  ]
+  assistant: {
+    title: '外卖推荐', subtitle: '按口味和预算挑好吃的', image: 'pork.jpg',
+    options: [
+      ['20 元吃饱', '推荐一份软件园校区20元以内的午餐，想吃肉和米饭'],
+      ['清淡一点', '今天想吃清淡的蔬菜和水果，推荐几款校园餐品']
+    ],
+    cards: [
+      ['食堂吃什么', '热菜配米饭', '推荐一份软件园食堂的热菜配米饭', 'stirfry.jpg'],
+      ['来杯奶茶', '10 元以内的饮品', '软件园附近10元以内好喝的奶茶柠檬水', 'tea.jpg'],
+      ['周末聚餐', '火锅还是披萨', '周末和同学两个人聚餐吃火锅还是披萨好', 'hotpot.jpg'],
+      ['早八咖啡', '课前来杯热拿铁', '早上八点上课前买什么热拿铁或早点', 'coffee.jpg']
+    ]
+  },
+  support: {
+    title: '取餐指南', subtitle: '了解校内取餐安排', image: 'mixuetea.jpg',
+    options: [
+      ['去哪取餐', '软件园校区宿舍和教学楼附近有哪些取餐位置？'],
+      ['几点关门', '食堂取餐区几点关门？']
+    ],
+    cards: [
+      ['营业时间', '查看食堂开放时间', '软件园校区食堂取餐区几点开门和关门？', 'clock3.png'],
+      ['配送范围', '能送到哪栋楼', '美团校园外卖能送到教学楼和宿舍哪些位置？', 'house.png'],
+      ['洒漏退款', '包装破损怎么办', '如果奶茶送到宿舍包装破损洒漏怎么申请售后退款？', 'he_bubbletea.png'],
+      ['神券规则', '怎么领券和使用', '校园每日神券在哪里领取，能和特价团一起用吗？', 'gift3.png']
+    ]
+  }
 };
 
 function he_renderProviderAndModels() {
@@ -64,16 +78,32 @@ function he_renderProviderAndModels() {
 function he_renderQuickPrompts() {
   const he_box = document.querySelector('.he_quick_prompts');
   if (!he_box) return;
-  const he_list = he_quickPromptsMap[he_aiState.persona] || he_quickPromptsMap.assistant;
-  he_box.innerHTML = he_list.map(([he_title, he_prompt]) => `
-    <button type="button" class="he_quick_prompt_btn" data-quick-prompt="${he_escapeHtml(he_prompt)}">
-      <strong>${he_escapeHtml(he_title)}</strong>
-      <span>${he_escapeHtml(he_prompt.slice(0, 18))}...</span>
-    </button>
-  `).join('');
+  const he_group = he_quickPromptsMap[he_aiState.persona] || he_quickPromptsMap.assistant;
+  document.querySelector('.he_greeting').textContent = he_aiState.persona === 'support'
+    ? '嗨，遇到什么问题了？' : '嗨，我能帮你做点什么？';
+  he_box.innerHTML = `
+    <div class="he_prompt_feature">
+      <img src="${he_imgSrc(he_group.image)}" alt="">
+      <strong>${he_escapeHtml(he_group.title)}</strong>
+      <span>${he_escapeHtml(he_group.subtitle)}</span>
+      <div class="he_prompt_options">
+        ${he_group.options.map(([he_label, he_prompt]) => `
+          <button type="button" data-quick-prompt="${he_escapeHtml(he_prompt)}">${he_escapeHtml(he_label)}</button>
+        `).join('')}
+      </div>
+    </div>
+    ${he_group.cards.map(([he_title, he_subtitle, he_prompt, he_image]) => `
+      <button type="button" class="he_quick_prompt_btn" data-quick-prompt="${he_escapeHtml(he_prompt)}">
+        <img src="${he_imgSrc(he_image)}" alt="">
+        <strong>${he_escapeHtml(he_title)}</strong>
+        <span>${he_escapeHtml(he_subtitle)}</span>
+      </button>
+    `).join('')}`;
 
   document.querySelectorAll('[data-persona]').forEach((he_btn) => {
-    he_btn.classList.toggle('he_sort_active', he_btn.dataset.persona === he_aiState.persona);
+    const he_active = he_btn.dataset.persona === he_aiState.persona;
+    he_btn.classList.toggle('he_sort_active', he_active);
+    he_btn.setAttribute('aria-pressed', String(he_active));
   });
 }
 
@@ -132,40 +162,57 @@ function he_appendBubble(he_role, he_content, he_products = []) {
   return { wrap: he_wrap, bubble: he_bubble };
 }
 
+function he_updateChatView() {
+  const he_hasMessages = he_aiState.messages.length > 0;
+  const he_busy = Boolean(he_aiState.abortController);
+  document.querySelector('.he_chat_intro').hidden = he_hasMessages;
+  document.querySelector('.he_chat_log').hidden = !he_hasMessages;
+  document.querySelector('.he_chat_reset').hidden = !he_hasMessages || he_busy;
+  document.querySelector('.he_rename_session_btn').disabled = !he_aiState.sessionId;
+  document.querySelector('.he_del_session_btn').disabled = !he_aiState.sessionId;
+  document.querySelector('.he_export_chat_btn').disabled = !he_hasMessages;
+  document.querySelector('.he_ai_menu').disabled = he_busy;
+  document.querySelectorAll('[data-persona]').forEach((he_btn) => { he_btn.disabled = he_busy; });
+}
+
 function he_renderChatLog() {
   const he_log = document.querySelector('.he_chat_log');
-  if (!he_log) return;
-  he_log.innerHTML = '';
-  if (!he_aiState.messages.length) {
-    he_log.innerHTML = '<p style="text-align:center;color:#9ca3af;font-size:13px;padding:32px 12px;">选择快捷提问或在下方输入问题，开始与小团多轮对话</p>';
-    return;
-  }
+  he_log.replaceChildren();
+  document.querySelector('.he_chat_status').textContent = '';
+  document.querySelector('.he_ai_usage').textContent = '';
+  he_updateChatView();
   for (const he_m of he_aiState.messages) {
     he_appendBubble(he_m.role, he_m.content, he_m.matchedProducts || []);
   }
 }
 
-async function he_loadSessions(he_selectId) {
+function he_renderSessionOptions() {
   const he_sel = document.querySelector('.he_session_select');
+  he_sel.innerHTML = '<option value="">新对话</option>' + he_aiState.sessions
+    .map((he_s) => `<option value="${he_s.id}">${he_escapeHtml(he_s.title)} · ${he_s.persona === 'support' ? '客服' : '助手'} · ${he_s.message_count} 条</option>`)
+    .join('');
+  he_sel.value = he_aiState.sessionId || '';
+}
+
+function he_resetChat() {
+  he_aiState.sessionId = null;
+  he_aiState.messages = [];
+  he_aiState.summary = '';
+  document.querySelector('.he_chat_input').value = '';
+  he_renderSessionOptions();
+  he_renderSummaryBanner();
+  he_renderQuickPrompts();
+  he_renderChatLog();
+}
+
+async function he_loadSessions(he_selectId) {
   try {
     he_aiState.sessions = (await he_api('/ai/sessions')) || [];
-    if (he_sel) {
-      he_sel.innerHTML = he_aiState.sessions
-        .map((he_s) => `<option value="${he_s.id}">#${he_s.id} ${he_escapeHtml(he_s.title)} (${he_s.persona === 'support' ? '客服' : '助手'}·${he_s.message_count || 0}条)</option>`)
-        .join('');
-    }
-    const he_target = he_selectId || he_aiState.sessionId || he_aiState.sessions[0]?.id || null;
-    if (he_target && he_aiState.sessions.some((he_s) => he_s.id === Number(he_target))) {
-      await he_openSession(Number(he_target));
-    } else {
-      he_aiState.sessionId = null;
-      he_aiState.messages = [];
-      he_aiState.summary = '';
-      he_renderSummaryBanner();
-      he_renderChatLog();
-    }
+    he_renderSessionOptions();
+    if (he_selectId) await he_openSession(he_selectId);
   } catch (he_err) {
     console.error('[he_ai_sessions_error]', he_err);
+    he_toast(he_err.message);
   }
 }
 
@@ -225,16 +272,16 @@ async function he_sendMessage(he_textRaw) {
   const he_log = document.querySelector('.he_chat_log');
   if (!he_text || he_sendBtn?.disabled) return;
 
-  if (!he_aiState.messages.length && he_log) he_log.innerHTML = '';
-
   const he_userMsg = { role: 'user', content: he_text };
   he_aiState.messages.push(he_userMsg);
+  he_aiState.abortController = new AbortController();
+  he_updateChatView();
   he_appendBubble('user', he_text);
 
   const he_botNode = he_appendBubble('assistant', '正在思考…');
-  he_aiState.abortController = new AbortController();
-  if (he_sendBtn) he_sendBtn.disabled = true;
-  if (he_cancelBtn) he_cancelBtn.hidden = false;
+  he_sendBtn.disabled = true;
+  he_sendBtn.hidden = true;
+  he_cancelBtn.hidden = false;
   if (he_status) {
     he_status.classList.remove('he_ai_status_err');
     he_status.textContent = '正在等待小团回复...';
@@ -294,24 +341,18 @@ async function he_sendMessage(he_textRaw) {
     he_appendProductRow(he_botNode.wrap, he_doneData.matchedProducts || []);
     he_renderSummaryBanner();
 
-    const he_u = he_doneData.usage || {};
-    if (he_status) {
-      he_status.textContent = `${he_doneData.mode === 'llm' ? '云端大模型' : '本地降级'} · ${he_doneData.model} · Token ${he_u.prompt_tokens || 0}/${he_u.completion_tokens || 0}/${he_u.total_tokens || 0}${he_doneData.compressed ? ' · 已自动压缩历史' : ''}`;
-    }
-
-    const he_sessions = await he_api('/ai/sessions');
-    he_aiState.sessions = he_sessions || [];
-    const he_sel = document.querySelector('.he_session_select');
-    if (he_sel) {
-      he_sel.innerHTML = he_aiState.sessions
-        .map((he_s) => `<option value="${he_s.id}">#${he_s.id} ${he_escapeHtml(he_s.title)} (${he_s.persona === 'support' ? '客服' : '助手'}·${he_s.message_count || 0}条)</option>`)
-        .join('');
-      if (he_aiState.sessionId) he_sel.value = String(he_aiState.sessionId);
-    }
+    const he_usage = he_doneData.usage || {};
+    he_status.textContent = he_doneData.mode === 'llm' ? '云端大模型' : '本地推荐';
+    document.querySelector('.he_ai_usage').textContent = `${he_doneData.model} · Token ${he_usage.prompt_tokens || 0}/${he_usage.completion_tokens || 0}/${he_usage.total_tokens || 0}${he_doneData.compressed ? ' · 已自动压缩历史' : ''}`;
+    he_log.scrollTop = he_log.scrollHeight;
+    await he_loadSessions();
   } catch (he_err) {
     console.error('[he_llm_error] /api/ai/chat:', he_err);
     he_aiState.messages.pop();
     he_botNode?.wrap.remove();
+    he_log.lastElementChild?.remove();
+    const he_input = document.querySelector('.he_chat_input');
+    if (!he_input.value) he_input.value = he_text;
     if (he_status) {
       he_status.classList.add('he_ai_status_err');
       he_status.textContent = he_err.name === 'AbortError' ? '已停止等待回复' : he_err.message;
@@ -319,8 +360,10 @@ async function he_sendMessage(he_textRaw) {
     he_toast(he_err.name === 'AbortError' ? '已取消等待' : he_err.message);
   } finally {
     he_aiState.abortController = null;
-    if (he_sendBtn) he_sendBtn.disabled = false;
-    if (he_cancelBtn) he_cancelBtn.hidden = true;
+    he_sendBtn.disabled = false;
+    he_sendBtn.hidden = false;
+    he_cancelBtn.hidden = true;
+    he_updateChatView();
   }
 }
 
@@ -406,15 +449,13 @@ async function he_loadReviewRuns() {
 
 async function he_initAi() {
   he_renderBottomNav('ai');
-
-  try {
-    he_aiState.config = await he_api('/ai/config');
-    he_aiState.provider = he_aiState.config.defaultProvider || 'siliconflow';
-    he_aiState.model = he_aiState.config.defaultModel || '';
-    he_renderProviderAndModels();
-  } catch (he_err) {
-    he_toast(`加载 AI 配置失败：${he_err.message}`);
-  }
+  const he_settings = document.querySelector('.he_ai_settings');
+  document.querySelector('.he_ai_menu').addEventListener('click', () => he_settings.showModal());
+  he_settings.addEventListener('click', (he_event) => {
+    if (he_event.target === he_settings || he_event.target.closest('.he_modal_close')) he_settings.close();
+  });
+  if (new URLSearchParams(location.search).get('persona') === 'support') he_aiState.persona = 'support';
+  he_resetChat();
 
   document.querySelector('.he_provider_select')?.addEventListener('change', (he_ev) => {
     he_aiState.provider = he_ev.target.value;
@@ -433,7 +474,9 @@ async function he_initAi() {
     if (!he_tab) return;
     he_aiState.mode = he_tab.dataset.mode;
     document.querySelectorAll('.he_ai_mode_tab').forEach((he_t) => {
-      he_t.classList.toggle('he_ai_mode_tab_active', he_t.dataset.mode === he_aiState.mode);
+      const he_active = he_t.dataset.mode === he_aiState.mode;
+      he_t.classList.toggle('he_sort_active', he_active);
+      he_t.setAttribute('aria-selected', String(he_active));
     });
     document.querySelectorAll('.he_ai_panel').forEach((he_p) => {
       he_p.classList.toggle('he_ai_panel_active', he_p.dataset.panel === he_aiState.mode);
@@ -442,14 +485,23 @@ async function he_initAi() {
 
   document.querySelector('.he_persona_row')?.addEventListener('click', (he_ev) => {
     const he_btn = he_ev.target.closest('[data-persona]');
-    if (!he_btn) return;
+    if (!he_btn || he_btn.dataset.persona === he_aiState.persona) return;
     he_aiState.persona = he_btn.dataset.persona;
-    he_renderQuickPrompts();
+    he_resetChat();
   });
 
-  document.querySelector('.he_session_select')?.addEventListener('change', (he_ev) => {
-    const he_id = Number(he_ev.target.value);
-    if (he_id) he_openSession(he_id).catch((he_err) => he_toast(he_err.message));
+  document.querySelector('.he_chat_reset').addEventListener('click', he_resetChat);
+
+  document.querySelector('.he_session_select').addEventListener('change', async (he_event) => {
+    const he_id = Number(he_event.target.value);
+    try {
+      if (he_id) await he_openSession(he_id);
+      else he_resetChat();
+      he_settings.close();
+      document.querySelector('[data-mode="chat"]').click();
+    } catch (he_error) {
+      he_toast(he_error.message);
+    }
   });
 
   document.querySelector('.he_new_session_btn')?.addEventListener('click', async () => {
@@ -459,6 +511,8 @@ async function he_initAi() {
         body: { persona: he_aiState.persona, provider: he_aiState.provider, model: he_aiState.model }
       });
       await he_loadSessions(he_created.id);
+      he_settings.close();
+      document.querySelector('[data-mode="chat"]').click();
       he_toast('已创建新对话');
     } catch (he_err) {
       he_toast(he_err.message);
@@ -467,9 +521,10 @@ async function he_initAi() {
 
   document.querySelector('.he_rename_session_btn')?.addEventListener('click', () => {
     if (!he_aiState.sessionId) return;
+    he_settings.close();
     const he_curr = he_aiState.sessions.find((he_s) => he_s.id === he_aiState.sessionId);
     he_openModal(
-      '重命名对话会话',
+      '重命名对话',
       `<form class="he_rename_form" style="display:flex;flex-direction:column;gap:10px;">
         <input class="he_input_field" name="title" required maxlength="40" value="${he_escapeHtml(he_curr?.title || '')}">
         <button type="submit" class="he_primary_btn">保存</button>
@@ -491,11 +546,12 @@ async function he_initAi() {
   });
 
   document.querySelector('.he_del_session_btn')?.addEventListener('click', async () => {
-    if (!he_aiState.sessionId) return;
+    if (!he_aiState.sessionId || !window.confirm('删除这段对话及其中的消息？')) return;
     try {
       await he_api(`/ai/sessions/${he_aiState.sessionId}`, { method: 'DELETE' });
-      he_aiState.sessionId = null;
+      he_resetChat();
       await he_loadSessions();
+      he_settings.close();
       he_toast('会话已删除');
     } catch (he_err) {
       he_toast(he_err.message);
@@ -519,7 +575,7 @@ async function he_initAi() {
   document.querySelector('.he_chat_form')?.addEventListener('submit', (he_ev) => {
     he_ev.preventDefault();
     const he_val = he_chatInput ? he_chatInput.value : '';
-    if (!he_val.trim()) return;
+    if (!he_val.trim() || he_aiState.abortController) return;
     if (he_chatInput) he_chatInput.value = '';
     he_sendMessage(he_val);
   });
@@ -708,7 +764,14 @@ async function he_initAi() {
     }
   });
 
-  he_renderQuickPrompts();
+  try {
+    he_aiState.config = await he_api('/ai/config');
+    he_aiState.provider = he_aiState.config.defaultProvider || 'siliconflow';
+    he_aiState.model = he_aiState.config.defaultModel || '';
+    he_renderProviderAndModels();
+  } catch (he_err) {
+    he_toast(`加载 AI 配置失败：${he_err.message}`);
+  }
   await Promise.all([he_loadSessions(), he_loadDocuments(), he_loadReviewRuns()]);
 }
 

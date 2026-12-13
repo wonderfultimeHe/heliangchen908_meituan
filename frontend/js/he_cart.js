@@ -1,227 +1,268 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_cartState = {
   items: [],
-  selectedTotalCents: 0,
+  filter: 'all',
   manageMode: false,
+  marked: new Set(),
   couponClaimed: false
 };
 
-function he_getActiveItems() {
+function he_activeCart() {
   return he_cartState.items.filter((he_item) => he_item.status === 'active');
 }
 
-function he_getInactiveItems() {
+function he_inactiveCart() {
   return he_cartState.items.filter((he_item) => he_item.status !== 'active');
 }
 
+// 管理模式下的勾选只用于移除商品，独立于结算勾选。
+function he_cartChecked(he_item) {
+  return he_cartState.manageMode ? he_cartState.marked.has(he_item.id) : Boolean(he_item.selected);
+}
+
 function he_updateHeaderAndBar() {
+  const he_active = he_activeCart();
+  const he_inactive = he_inactiveCart();
+  const he_selected = he_active.filter(he_cartChecked);
+  const he_sum = he_orderTotals(he_selected);
+  const he_manage = he_cartState.manageMode;
   const he_manageBtn = document.querySelector('.he_manage_btn');
   const he_bar = document.querySelector('.he_checkout_bar');
-  const he_allCheck = document.querySelector('.he_all_check');
-  const he_totalPrice = document.querySelector('.he_total_price');
-  const he_submitBtn = document.querySelector('.he_checkout_submit');
-  const he_couponBtn = document.querySelector('.he_coupon_btn');
+  const he_filter = document.querySelector('.he_cart_filter');
+  const he_coupon = document.querySelector('.he_coupon_btn');
+  const he_all = document.querySelector('.he_select_all_btn');
+  const he_submit = document.querySelector('.he_checkout_submit');
 
-  if (he_manageBtn) {
-    he_manageBtn.textContent = he_cartState.manageMode ? '完成' : '管理';
-  }
-  if (he_couponBtn) {
-    he_couponBtn.textContent = he_cartState.couponClaimed ? '已领取' : '立即领取';
-    he_couponBtn.disabled = he_cartState.couponClaimed;
-  }
+  he_showCartCount(he_cartState.items);
+  const he_counts = [he_cartState.items, he_active, he_inactive];
+  ['全部', '在售', '失效'].forEach((he_label, he_i) => {
+    he_filter.options[he_i].textContent = `${he_label} (${he_orderTotals(he_counts[he_i]).qty})`;
+  });
+  he_filter.value = he_cartState.filter;
+  he_manageBtn.hidden = !he_active.length || he_cartState.filter === 'inactive';
+  he_manageBtn.textContent = he_manage ? '完成' : '管理';
+  he_coupon.textContent = he_cartState.couponClaimed ? '已领取' : '立即领取';
+  he_coupon.disabled = he_cartState.couponClaimed;
+  he_bar.hidden = he_manageBtn.hidden;
+  const he_checked = he_selected.length > 0 && he_selected.length === he_active.length;
+  he_all.setAttribute('aria-pressed', String(he_checked));
+  he_all.querySelector('.he_cart_check').classList.toggle('he_cart_checked', he_checked);
+  document.querySelector('.he_checkout_total').hidden = he_manage;
+  document.querySelector('.he_total_price').textContent = '¥' + he_formatCents(he_sum.cents);
+  document.querySelector('.he_cart_saving').textContent = he_sum.saved > 0 ? `已省 ¥${he_formatCents(he_sum.saved)}　明细 ⌃` : '';
+  he_submit.classList.toggle('he_cart_danger', he_manage);
+  he_submit.textContent = (he_manage ? '删除' : '结算') + (he_sum.qty ? ` (${he_sum.qty})` : '');
+}
 
-  const he_active = he_getActiveItems();
-  if (he_bar) {
-    he_bar.hidden = !he_getToken() || he_cartState.items.length === 0;
-  }
+function he_cartRow(he_item) {
+  const he_checked = he_cartChecked(he_item);
+  return `<div class="he_cart_row">
+    <button type="button" class="he_cart_check${he_checked ? ' he_cart_checked' : ''}" data-item-toggle="${he_item.id}"
+      aria-pressed="${he_checked}" aria-label="选择${he_escapeHtml(he_item.title)}">✓</button>
+    <a href="./detail.html?id=${he_item.product_id}">
+      <img class="he_cart_thumb" src="${he_imgSrc(he_item.image)}" alt="${he_escapeHtml(he_item.title)}">
+    </a>
+    <div class="he_cart_info">
+      <a class="he_cart_title" href="./detail.html?id=${he_item.product_id}">${he_escapeHtml(he_item.title)}</a>
+      <small class="he_cart_address">${he_escapeHtml(he_item.address)}</small>
+      <div class="he_cart_bottom_row">
+        <div class="he_price_group">
+          <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_item.price)}</strong>
+          ${he_item.original_price > he_item.price ? `<del class="he_price_old">¥${he_formatYuan(he_item.original_price)}</del>` : ''}
+        </div>
+        <button type="button" class="he_edit_qty" aria-label="修改数量，当前${he_item.qty}件" data-edit-qty="${he_item.id}">×${he_item.qty}</button>
+      </div>
+    </div>
+  </div>`;
+}
 
-  const he_allSelected = he_active.length > 0 && he_active.every((he_item) => Boolean(he_item.selected));
-  if (he_allCheck) {
-    he_allCheck.classList.toggle('he_cart_checked', he_allSelected);
-  }
-  if (he_totalPrice) {
-    he_totalPrice.textContent = `¥${he_formatCents(he_cartState.selectedTotalCents)}`;
-  }
-  if (he_submitBtn) {
-    he_submitBtn.textContent = he_cartState.manageMode ? '删除选中' : '提交订单';
-  }
+function he_cartGroups(he_active) {
+  const he_shops = [...new Set(he_active.map((he_item) => he_item.shop))];
+  return he_shops.map((he_shop) => {
+    const he_rows = he_active.filter((he_item) => he_item.shop === he_shop);
+    const he_checked = he_rows.every(he_cartChecked);
+    return `<section class="he_shop_group">
+      <div class="he_shop_group_head">
+        <button type="button" class="he_cart_check${he_checked ? ' he_cart_checked' : ''}"
+          data-shop-toggle="${he_escapeHtml(he_shop)}" aria-pressed="${he_checked}" aria-label="全选店铺商品">✓</button>
+        <a href="./list.html?kw=${encodeURIComponent(he_shop)}">${he_escapeHtml(he_shop)}</a>
+        <span class="he_shop_tag">到店</span>›
+      </div>
+      ${he_rows.map(he_cartRow).join('')}
+    </section>`;
+  }).join('');
+}
+
+function he_inactiveRows(he_items) {
+  if (!he_items.length) return '';
+  return `<section class="he_shop_group he_cart_inactive">
+    <div class="he_shop_group_head">
+      <span>${he_orderTotals(he_items).qty} 件失效商品</span>
+      <button type="button" class="he_clear_unavailable">清空失效商品</button>
+    </div>
+    ${he_items.map((he_item) => `
+      <div class="he_cart_row">
+        <img class="he_cart_thumb" src="${he_imgSrc(he_item.image)}" alt="">
+        <div class="he_cart_info">
+          <strong class="he_cart_title">${he_escapeHtml(he_item.title)}</strong>
+          <small>已下架 · 不参与结算</small>
+        </div>
+        <button type="button" class="he_secondary_btn" data-remove-id="${he_item.id}">移除</button>
+      </div>`).join('')}
+  </section>`;
 }
 
 function he_renderCart() {
   const he_main = document.querySelector('.he_cart_main');
-  if (!he_main) return;
-
   if (!he_getToken()) {
-    he_updateHeaderAndBar();
-    he_main.innerHTML = he_renderEmptyState(
-      '登录后即可查看购物车、领券并提交真实订单',
-      '去登录',
-      './login.html?redirect=%2Fcart.html'
-    );
-    return;
+    he_cartState.items = [];
+    he_cartState.couponClaimed = false;
   }
-
+  if (!he_activeCart().length || he_cartState.filter === 'inactive') {
+    he_cartState.manageMode = false;
+    he_cartState.marked.clear();
+  }
   he_updateHeaderAndBar();
-
-  if (!he_cartState.items.length) {
-    he_main.innerHTML = he_renderEmptyState('购物车还是空的，去挑选校园美食吧', '去逛逛', './home.html');
+  if (!he_getToken()) {
+    he_main.innerHTML = he_renderEmptyState('登录后即可查看购物车', '去登录', './login.html?redirect=%2Fcart.html');
     return;
   }
-
-  const he_active = he_getActiveItems();
-  const he_inactive = he_getInactiveItems();
-  const he_shops = [...new Set(he_active.map((he_item) => he_item.shop))];
-
-  const he_groupsHtml = he_shops.map((he_shop) => {
-    const he_rows = he_active.filter((he_item) => he_item.shop === he_shop);
-    const he_shopChecked = he_rows.every((he_item) => Boolean(he_item.selected));
-    return `
-      <section class="he_shop_group">
-        <div class="he_shop_group_head">
-          <button type="button" class="he_cart_check${he_shopChecked ? ' he_cart_checked' : ''}" data-shop-toggle="${he_escapeHtml(he_shop)}" aria-label="全选店铺商品">✓</button>
-          <span>${he_escapeHtml(he_shop)}</span>
-          <span class="he_shop_tag">校园到店/自提</span>
-        </div>
-        ${he_rows.map((he_item) => `
-          <div class="he_cart_row">
-            <button type="button" class="he_cart_check${he_item.selected ? ' he_cart_checked' : ''}" data-item-toggle="${he_item.id}" data-selected="${he_item.selected ? 1 : 0}" aria-label="勾选商品">✓</button>
-            <a href="./detail.html?id=${he_item.product_id}">
-              <img class="he_cart_thumb" src="${he_imgSrc(he_item.image)}" alt="${he_escapeHtml(he_item.title)}">
-            </a>
-            <div class="he_cart_info">
-              <a class="he_cart_title" href="./detail.html?id=${he_item.product_id}">${he_escapeHtml(he_item.title)}</a>
-              <div class="he_cart_bottom_row">
-                <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_item.price)}</strong>
-                <div class="he_stepper">
-                  <button type="button" data-qty-step="${he_item.id}" data-delta="-1" data-qty="${he_item.qty}" aria-label="减少数量">−</button>
-                  <span>${he_item.qty}</span>
-                  <button type="button" data-qty-step="${he_item.id}" data-delta="1" data-qty="${he_item.qty}" aria-label="增加数量">+</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </section>
-    `;
-  }).join('');
-
-  const he_inactiveHtml = he_inactive.length
-    ? `
-      <section class="he_shop_group he_cart_inactive">
-        <div class="he_shop_group_head">
-          <span>已下架失效商品 (${he_inactive.length})</span>
-          <span class="he_inactive_badge">不可结算</span>
-        </div>
-        ${he_inactive.map((he_item) => `
-          <div class="he_cart_row">
-            <img class="he_cart_thumb" src="${he_imgSrc(he_item.image)}" alt="${he_escapeHtml(he_item.title)}">
-            <div class="he_cart_info">
-              <span class="he_cart_title">${he_escapeHtml(he_item.title)}</span>
-              <div class="he_cart_bottom_row">
-                <span class="he_inactive_badge">该商品已被后台下架</span>
-                <button type="button" class="he_secondary_btn" data-remove-id="${he_item.id}">移出购物车</button>
-              </div>
-            </div>
-          </div>
-        `).join('')}
-      </section>
-    `
-    : '';
-
-  he_main.innerHTML = (he_groupsHtml || '') + he_inactiveHtml;
+  const he_groups = he_cartState.filter === 'inactive' ? '' : he_cartGroups(he_activeCart());
+  const he_inactive = he_cartState.filter === 'active' ? '' : he_inactiveRows(he_inactiveCart());
+  const he_empty = he_cartState.filter === 'inactive' ? '没有失效商品' : '暂无可结算商品';
+  he_main.innerHTML = (he_groups + he_inactive) || he_renderEmptyState(he_empty, '去逛逛', './home.html');
 }
 
 async function he_loadCartData() {
-  if (!he_getToken()) {
-    he_renderCart();
-    return;
-  }
+  if (!he_getToken()) return he_renderCart();
   try {
-    const [he_cartData, he_profileData] = await Promise.all([
-      he_api('/cart'),
-      he_api('/user/profile')
-    ]);
-    he_cartState.items = he_cartData.list || [];
-    he_cartState.selectedTotalCents = he_cartData.selected_total_cents || 0;
-    he_cartState.couponClaimed = Boolean(he_profileData.coupon_claimed);
+    const [he_cart, he_profile] = await Promise.all([he_api('/cart'), he_api('/user/profile')]);
+    he_cartState.items = he_cart.list;
+    he_cartState.couponClaimed = Boolean(he_profile.coupon_claimed);
     he_renderCart();
   } catch (he_err) {
-    const he_main = document.querySelector('.he_cart_main');
-    if (he_main && he_getToken()) {
-      he_main.innerHTML = he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './cart.html');
-    }
+    if (!he_getToken()) return he_renderCart();
+    document.querySelector('.he_checkout_bar').hidden = true;
+    document.querySelector('.he_cart_main').innerHTML = he_renderEmptyState(he_err.message, '重新加载', './cart.html');
   }
 }
 
-function he_openCheckoutModal() {
-  const he_selectedActive = he_getActiveItems().filter((he_item) => Boolean(he_item.selected));
-  if (!he_selectedActive.length) {
-    he_toast('请先勾选要结算的在售商品');
+async function he_editCart(he_action) {
+  const he_controls = document.querySelectorAll('.he_cart_shell, .he_checkout_bar');
+  he_controls.forEach((he_el) => { he_el.inert = true; });
+  try {
+    await he_action();
+  } catch (he_err) {
+    he_toast(he_err.message);
+  } finally {
+    await he_loadCartData();
+    he_controls.forEach((he_el) => { he_el.inert = false; });
+  }
+}
+
+function he_toggleCartRows(he_rows) {
+  if (!he_rows.length) return;
+  const he_selected = !he_rows.every(he_cartChecked);
+  if (he_cartState.manageMode) {
+    for (const he_item of he_rows) {
+      if (he_selected) he_cartState.marked.add(he_item.id);
+      else he_cartState.marked.delete(he_item.id);
+    }
+    he_renderCart();
     return;
   }
-
-  const he_selectedInactive = he_cartState.items.filter((he_item) => he_item.status !== 'active' && Boolean(he_item.selected));
-  if (he_selectedInactive.length) {
-    he_toast('请先取消勾选或移除已下架商品');
-    return;
-  }
-
-  const he_totalCents = he_selectedActive.reduce(
-    (he_sum, he_item) => he_sum + Math.round(he_item.price * 100) * he_item.qty,
-    0
-  );
-
-  he_openModal(
-    '确认提交订单',
-    `<form class="he_cart_checkout_form" style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:13px;">
-        <div>共选中 <strong>${he_selectedActive.length}</strong> 项校园商品</div>
-        <div style="margin-top:4px;font-size:15px;color:#eb402c;"><strong>实付金额：¥${he_formatCents(he_totalCents)}</strong></div>
-      </div>
-      <input class="he_input_field" name="remark" maxlength="80" placeholder="订单备注（如：放食堂取餐架 / 少冰）">
-      <button type="submit" class="he_primary_btn">立即下单</button>
-    </form>`
-  );
-
-  const he_form = document.querySelector('.he_cart_checkout_form');
-  he_form?.addEventListener('submit', async (he_ev) => {
-    he_ev.preventDefault();
-    const he_btn = he_form.querySelector('button[type="submit"]');
-    const he_remark = he_form.querySelector('input[name="remark"]')?.value.trim() || '';
-    if (he_btn) he_btn.disabled = true;
-
-    try {
-      const he_order = await he_api('/orders', {
-        method: 'POST',
-        body: { cartIds: he_selectedActive.map((he_item) => he_item.id), remark: he_remark }
-      });
-      await he_loadCartData();
-      he_openModal(
-        '下单成功',
-        `<div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
-          <p><strong>订单号：</strong>${he_escapeHtml(he_order.order_no)}</p>
-          <p><strong>实付金额：</strong><span style="color:#eb402c;font-weight:700;">¥${he_formatCents(he_order.total_cents)}</span></p>
-          <div style="display:flex;gap:8px;">
-            <a class="he_primary_btn" href="./profile.html" style="flex:1;">查看我的订单</a>
-            <a class="he_secondary_btn" href="./home.html" style="flex:1;">返回首页</a>
-          </div>
-        </div>`
-      );
-    } catch (he_err) {
-      he_toast(he_err.message);
-      if (he_btn) he_btn.disabled = false;
+  he_editCart(async () => {
+    if (he_rows.length === he_cartState.items.length && he_rows.length > 1) {
+      await he_api('/cart/select-all', { method: 'PUT', body: { selected: he_selected } });
+      return;
+    }
+    for (const he_item of he_rows) {
+      if (Boolean(he_item.selected) === he_selected) continue;
+      await he_api(`/cart/${he_item.id}`, { method: 'PUT', body: { selected: he_selected } });
     }
   });
 }
 
+function he_confirmRemoval(he_items) {
+  if (!he_items.length) return he_toast('请勾选要移除的商品');
+  he_openModal('移出购物车', `<div class="he_order_sheet">
+    <p>确定移除这 ${he_orderTotals(he_items).qty} 件商品吗？</p>
+    <button type="button" class="he_primary_btn he_cart_danger he_remove_confirm">确定移除</button>
+    <button type="button" class="he_secondary_btn he_remove_cancel">取消</button>
+  </div>`);
+  document.querySelector('.he_remove_cancel').addEventListener('click', he_closeModal);
+  document.querySelector('.he_remove_confirm').addEventListener('click', () => {
+    he_closeModal();
+    he_editCart(async () => {
+      for (const he_item of he_items) await he_api(`/cart/${he_item.id}`, { method: 'DELETE' });
+      he_cartState.marked.clear();
+      he_cartState.manageMode = false;
+      he_toast('已移出购物车');
+    });
+  });
+}
+
+function he_editQuantity(he_item) {
+  he_openModal('修改数量', `<form class="he_order_sheet he_quantity_form">
+    <div class="he_confirm_row">
+      <img src="${he_imgSrc(he_item.image)}" alt="">
+      <strong>${he_escapeHtml(he_item.title)}</strong>
+      <div class="he_stepper">
+        <button type="button" data-delta="-1" aria-label="减少数量">−</button>
+        <input name="qty" type="number" inputmode="numeric" aria-label="购买数量" required min="1" step="1" value="${he_item.qty}">
+        <button type="button" data-delta="1" aria-label="增加数量">+</button>
+      </div>
+    </div>
+    <button type="submit" class="he_primary_btn">确定</button>
+    <button type="button" class="he_secondary_btn he_remove_one">移出购物车</button>
+  </form>`);
+  const he_form = document.querySelector('.he_quantity_form');
+  he_form.addEventListener('click', (he_event) => {
+    const he_delta = Number(he_event.target.dataset.delta);
+    if (he_delta) he_form.elements.qty.stepUp(he_delta);
+    if (he_event.target.closest('.he_remove_one')) he_confirmRemoval([he_item]);
+  });
+  he_form.addEventListener('submit', (he_event) => {
+    he_event.preventDefault();
+    const he_qty = he_form.elements.qty.valueAsNumber;
+    he_closeModal();
+    he_editCart(() => he_api(`/cart/${he_item.id}`, { method: 'PUT', body: { qty: he_qty } }));
+  });
+}
+
+function he_openCheckoutModal() {
+  const he_selected = he_activeCart().filter(he_cartChecked);
+  if (he_cartState.manageMode) return he_confirmRemoval(he_selected);
+  if (!he_selected.length) return he_toast('请先勾选要结算的在售商品');
+  he_confirmOrder(he_selected, { cartIds: he_selected.map((he_item) => he_item.id) }, he_loadCartData);
+}
+
+async function he_loadCartSuggestions() {
+  const he_section = document.querySelector('.he_cart_suggestions');
+  try {
+    const he_products = await he_api('/products?size=4&sort=sales');
+    he_section.querySelector('.he_list_stack').innerHTML = he_productListHtml(he_products.list);
+    he_section.hidden = !he_products.list.length;
+  } catch (he_error) {
+    console.error('[he_cart_suggestions]', he_error);
+  }
+}
+
 function he_initCart() {
   he_renderBottomNav('cart');
+  document.querySelector('.he_cart_place').textContent = he_getPlace();
+  he_bindQuickAdd(document.querySelector('.he_cart_suggestions'), he_loadCartData);
 
-  document.querySelector('.he_manage_btn')?.addEventListener('click', () => {
+  document.querySelector('.he_cart_filter').addEventListener('change', (he_event) => {
+    he_cartState.filter = he_event.target.value;
+    he_renderCart();
+  });
+  document.querySelector('.he_manage_btn').addEventListener('click', () => {
     he_cartState.manageMode = !he_cartState.manageMode;
+    he_cartState.marked.clear();
     he_renderCart();
   });
 
@@ -241,97 +282,27 @@ function he_initCart() {
     }
   });
 
-  document.querySelector('.he_select_all_btn')?.addEventListener('click', async () => {
-    const he_active = he_getActiveItems();
-    const he_nextSelected = !(he_active.length > 0 && he_active.every((he_item) => Boolean(he_item.selected)));
-    try {
-      await he_api('/cart/select-all', { method: 'PUT', body: { selected: he_nextSelected } });
-      await he_loadCartData();
-    } catch (he_err) {
-      he_toast(he_err.message);
-    }
-  });
-
-  document.querySelector('.he_checkout_submit')?.addEventListener('click', async () => {
-    if (he_cartState.manageMode) {
-      const he_selected = he_cartState.items.filter((he_item) => Boolean(he_item.selected));
-      if (!he_selected.length) {
-        he_toast('请先勾选要删除的商品');
-        return;
-      }
-      try {
-        for (const he_item of he_selected) {
-          await he_api(`/cart/${he_item.id}`, { method: 'DELETE' });
-        }
-        he_toast('已删除选中商品');
-        await he_loadCartData();
-      } catch (he_err) {
-        he_toast(he_err.message);
-      }
-      return;
-    }
-    he_openCheckoutModal();
-  });
-
-  document.querySelector('.he_cart_main')?.addEventListener('click', async (he_ev) => {
-    const he_itemToggle = he_ev.target.closest('[data-item-toggle]');
-    if (he_itemToggle) {
-      const he_next = he_itemToggle.dataset.selected === '1' ? 0 : 1;
-      try {
-        await he_api(`/cart/${he_itemToggle.dataset.itemToggle}`, { method: 'PUT', body: { selected: he_next } });
-        await he_loadCartData();
-      } catch (he_err) {
-        he_toast(he_err.message);
-      }
-      return;
-    }
-
-    const he_shopToggle = he_ev.target.closest('[data-shop-toggle]');
-    if (he_shopToggle) {
-      const he_shopRows = he_getActiveItems().filter((he_item) => he_item.shop === he_shopToggle.dataset.shopToggle);
-      const he_next = he_shopRows.every((he_item) => Boolean(he_item.selected)) ? 0 : 1;
-      try {
-        for (const he_row of he_shopRows) {
-          await he_api(`/cart/${he_row.id}`, { method: 'PUT', body: { selected: he_next } });
-        }
-        await he_loadCartData();
-      } catch (he_err) {
-        he_toast(he_err.message);
-      }
-      return;
-    }
-
-    const he_stepBtn = he_ev.target.closest('[data-qty-step]');
-    if (he_stepBtn) {
-      const he_id = Number(he_stepBtn.dataset.qtyStep);
-      const he_nextQty = Number(he_stepBtn.dataset.qty) + Number(he_stepBtn.dataset.delta);
-      try {
-        if (he_nextQty <= 0) {
-          await he_api(`/cart/${he_id}`, { method: 'DELETE' });
-          he_toast('已从购物车移除');
-        } else {
-          await he_api(`/cart/${he_id}`, { method: 'PUT', body: { qty: he_nextQty } });
-        }
-        await he_loadCartData();
-      } catch (he_err) {
-        he_toast(he_err.message);
-      }
-      return;
-    }
-
-    const he_removeBtn = he_ev.target.closest('[data-remove-id]');
-    if (he_removeBtn) {
-      try {
-        await he_api(`/cart/${he_removeBtn.dataset.removeId}`, { method: 'DELETE' });
-        he_toast('已移出失效商品');
-        await he_loadCartData();
-      } catch (he_err) {
-        he_toast(he_err.message);
-      }
-    }
+  document.querySelector('.he_select_all_btn').addEventListener('click', () => he_toggleCartRows(he_activeCart()));
+  document.querySelector('.he_checkout_submit').addEventListener('click', he_openCheckoutModal);
+  document.querySelector('.he_checkout_total').addEventListener('click', he_openCheckoutModal);
+  document.querySelector('.he_cart_main').addEventListener('click', (he_event) => {
+    const he_button = he_event.target.closest('button');
+    if (!he_button) return;
+    const { itemToggle: he_toggle, shopToggle: he_shop, editQty: he_edit, removeId: he_remove } = he_button.dataset;
+    if (he_button.classList.contains('he_clear_unavailable')) return he_confirmRemoval(he_inactiveCart());
+    if (he_shop !== undefined) return he_toggleCartRows(he_activeCart().filter((he_row) => he_row.shop === he_shop));
+    const he_item = he_cartState.items.find((he_row) => he_row.id === Number(he_toggle || he_edit || he_remove));
+    if (!he_item) return;
+    if (he_toggle) he_toggleCartRows([he_item]);
+    if (he_edit) he_editQuantity(he_item);
+    if (he_remove) he_confirmRemoval([he_item]);
   });
 
   he_loadCartData();
+  he_loadCartSuggestions();
+  window.addEventListener('pageshow', (he_event) => {
+    if (he_event.persisted) he_loadCartData();
+  });
 }
 
 document.addEventListener('DOMContentLoaded', he_initCart);

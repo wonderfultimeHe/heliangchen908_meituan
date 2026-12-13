@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_detailState = {
@@ -23,7 +23,9 @@ function he_isFav(he_id) {
 function he_updateFavButton() {
   const he_btn = document.querySelector('.he_fav_btn');
   if (!he_btn) return;
-  he_btn.textContent = he_isFav(he_detailState.id) ? '★ 已收藏' : '☆ 收藏';
+  const he_active = he_isFav(he_detailState.id);
+  he_btn.setAttribute('aria-pressed', String(he_active));
+  he_btn.innerHTML = `<span aria-hidden="true">${he_active ? '★' : '☆'}</span>${he_active ? '已收藏' : '收藏'}`;
 }
 
 function he_updateQtyDisplay() {
@@ -99,21 +101,25 @@ function he_renderDetail(he_data) {
       </div>
 
       <h2 class="he_detail_title">${he_escapeHtml(he_data.title)}</h2>
-      <div style="font-size:12.5px;color:#6b7280;">
-        分类：${he_escapeHtml(he_data.category_name || '')} · 评分 ★ ${Number(he_data.rating || 0).toFixed(1)} · 已售 ${he_data.sales}
+      <div class="he_prod_stats">
+        <strong>★ ${Number(he_data.rating).toFixed(1)}</strong>
+        <span>已售 ${he_data.sales}</span>
+        <a href="./list.html?category_id=${he_data.category_id}">${he_escapeHtml(he_data.category_name)}</a>
       </div>
       ${he_tagsHtml}
-
-      <div class="he_shop_banner">
-        <div class="he_shop_name">店铺：${he_escapeHtml(he_data.shop)}</div>
-        <div class="he_shop_addr">自提/门店地址：${he_escapeHtml(he_data.address || '大连东软信息学院软件园校区')}</div>
-      </div>
+      <a class="he_shop_banner" href="./list.html?kw=${encodeURIComponent(he_data.shop)}">
+        <img src="/images/i-store.svg" alt="" width="23" height="23">
+        <div>
+          <div class="he_shop_name">${he_escapeHtml(he_data.shop)}</div>
+          <div class="he_shop_addr">${he_escapeHtml(he_data.address || '大连东软信息学院软件园校区')}</div>
+        </div>
+        <span aria-hidden="true">›</span>
+      </a>
     </section>
 
     <section class="he_detail_card">
-      <h3 style="font-size:15px;font-weight:700;">商品介绍与使用须知</h3>
+      <h3 style="font-size:15px;font-weight:700;">商品介绍</h3>
       <p style="font-size:14px;color:#374151;">${he_escapeHtml(he_data.description || '校园精选商家直供，品质保障。')}</p>
-      <p style="font-size:12.5px;color:#6b7280;">使用规则：周一至周日校园营业时段可用 · 到店扫码或报尾号核销</p>
     </section>
 
     <section class="he_detail_card">
@@ -199,80 +205,26 @@ async function he_loadDetail() {
 }
 
 function he_openQuickOrderModal() {
-  const he_p = he_detailState.product;
-  if (!he_p) return;
-  const he_totalCents = Math.round(he_p.price * 100) * he_detailState.qty;
-
-  he_openModal(
-    '确认立即下单',
-    `<form class="he_quick_order_form" style="display:flex;flex-direction:column;gap:10px;">
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px;font-size:13px;">
-        <div><strong>店铺：</strong>${he_escapeHtml(he_p.shop)}</div>
-        <div><strong>商品：</strong>${he_escapeHtml(he_p.title)}</div>
-        <div><strong>单价与数量：</strong>¥${he_formatYuan(he_p.price)} × ${he_detailState.qty}</div>
-        <div style="margin-top:4px;font-size:15px;color:#eb402c;"><strong>实付金额：¥${he_formatCents(he_totalCents)}</strong></div>
-      </div>
-      <input class="he_input_field" name="remark" maxlength="80" placeholder="备注（如：少冰三分糖 / 午休自取）">
-      <button type="submit" class="he_primary_btn">提交订单</button>
-    </form>`
-  );
-
-  const he_form = document.querySelector('.he_quick_order_form');
-  he_form?.addEventListener('submit', async (he_ev) => {
-    he_ev.preventDefault();
-    const he_remark = he_form.querySelector('input[name="remark"]')?.value.trim() || '';
-    const he_btn = he_form.querySelector('button[type="submit"]');
-    if (he_btn) he_btn.disabled = true;
-
-    try {
-      const he_cartItem = await he_api('/cart', {
-        method: 'POST',
-        body: { product_id: he_p.id, qty: he_detailState.qty }
-      });
-      if (he_cartItem.qty !== he_detailState.qty) {
-        await he_api(`/cart/${he_cartItem.id}`, {
-          method: 'PUT',
-          body: { qty: he_detailState.qty, selected: 1 }
-        });
-      }
-      const he_order = await he_api('/orders', {
-        method: 'POST',
-        body: { cartIds: [he_cartItem.id], remark: he_remark }
-      });
-
-      he_openModal(
-        '下单成功',
-        `<div style="display:flex;flex-direction:column;gap:10px;font-size:13.5px;">
-          <p><strong>订单号：</strong>${he_escapeHtml(he_order.order_no)}</p>
-          <p><strong>实付金额：</strong><span style="color:#eb402c;font-weight:700;">¥${he_formatCents(he_order.total_cents)}</span></p>
-          <p style="color:#6b7280;">已保存至个人订单列表，可前往“我的”或后台订单管理查看。</p>
-          <div style="display:flex;gap:8px;">
-            <a class="he_primary_btn" href="./profile.html" style="flex:1;">查看我的订单</a>
-            <a class="he_secondary_btn" href="./list.html" style="flex:1;">继续逛逛</a>
-          </div>
-        </div>`
-      );
-    } catch (he_err) {
-      he_toast(he_err.message);
-      if (he_btn) he_btn.disabled = false;
-    }
-  });
+  const { product: he_product, qty: he_qty } = he_detailState;
+  he_confirmOrder([{ ...he_product, qty: he_qty }], { product_id: he_product.id, qty: he_qty });
 }
 
 function he_initDetail() {
-  he_renderUserBadge('.he_user_badge');
+  he_refreshCartBadge();
+  if (document.referrer && new URL(document.referrer).origin === location.origin && history.length > 1) {
+    document.querySelector('.he_detail_back').addEventListener('click', (he_event) => {
+      he_event.preventDefault();
+      history.back();
+    });
+  }
 
   document.querySelector('.he_fav_btn')?.addEventListener('click', () => {
     if (!he_detailState.id) return;
-    const he_favs = he_getStorageList(he_storageKeys.favorites).map(Number);
-    const he_exists = he_favs.includes(he_detailState.id);
-    const he_next = he_exists
-      ? he_favs.filter((he_x) => he_x !== he_detailState.id)
-      : [he_detailState.id, ...he_favs];
-    he_saveStorageList(he_storageKeys.favorites, he_next);
+    const he_saved = he_toggleStoredId(he_storageKeys.favorites, he_detailState.id);
     he_updateFavButton();
-    he_toast(he_exists ? '已取消收藏' : '已加入收藏');
+    he_toast(he_saved ? '已加入收藏' : '已取消收藏');
   });
+  window.addEventListener('pageshow', he_updateFavButton);
 
   document.querySelector('.he_qty_minus')?.addEventListener('click', () => {
     if (he_detailState.qty > 1) {
@@ -298,6 +250,7 @@ function he_initDetail() {
         body: { product_id: he_detailState.product.id, qty: he_detailState.qty }
       });
       he_toast('已加入购物车');
+      await he_refreshCartBadge();
     } catch (he_err) {
       he_toast(he_err.message);
     } finally {

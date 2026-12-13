@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 
 const he_listState = {
@@ -9,8 +9,11 @@ const he_listState = {
   page: 1,
   size: 6,
   total: 0,
+  items: [],
+  grid: localStorage.getItem(he_storageKeys.listLayout) === 'grid',
   categories: [],
-  debounceTimer: 0
+  debounceTimer: 0,
+  requestId: 0
 };
 
 function he_readUrlParams() {
@@ -66,6 +69,13 @@ function he_renderCategoryTabs() {
     })
   ];
   he_bar.innerHTML = he_tabs.join('');
+  he_bar.querySelectorAll('[data-cat]').forEach((he_btn) => {
+    he_btn.setAttribute('aria-selected', String(he_btn.classList.contains('he_tab_active')));
+  });
+  const he_activeTab = he_bar.querySelector('.he_tab_active');
+  if (he_activeTab) {
+    he_bar.scrollLeft = he_activeTab.offsetLeft - he_bar.offsetLeft - (he_bar.clientWidth - he_activeTab.offsetWidth) / 2;
+  }
 }
 
 function he_renderSortChips() {
@@ -74,36 +84,23 @@ function he_renderSortChips() {
   });
 }
 
-function he_renderProducts(he_list) {
-  const he_stack = document.querySelector('.he_list_stack');
-  if (!he_stack) return;
+function he_renderProducts() {
+  const { items: he_list, grid: he_grid } = he_listState;
+  const he_stack = document.querySelector('.he_list_results');
+  const he_toggle = document.querySelector('.he_view_toggle');
+  he_toggle.disabled = !he_list.length;
+  he_toggle.setAttribute('aria-pressed', String(he_grid));
+  he_toggle.title = he_grid ? '切换到列表' : '切换到双列';
+  he_toggle.querySelector('img').src = he_grid ? '/images/i-menu.svg' : '/images/i-grid-2x2.svg';
+  he_stack.classList.toggle('he_feed_grid', he_grid && he_list.length > 0);
+  he_stack.classList.toggle('he_list_stack', !he_grid || !he_list.length);
 
   if (!he_list.length) {
     he_stack.innerHTML = he_renderEmptyState('附近暂无符合条件的在售商品，试试切换分类或清空关键词', '查看全部商品', './list.html');
     return;
   }
 
-  he_stack.innerHTML = he_list.map((he_p) => `
-    <article class="he_list_card">
-      <a href="./detail.html?id=${he_p.id}">
-        <img class="he_list_thumb" src="${he_imgSrc(he_p.image)}" alt="${he_escapeHtml(he_p.title)}">
-      </a>
-      <div class="he_list_info">
-        <div>
-          <a class="he_list_title" href="./detail.html?id=${he_p.id}">${he_escapeHtml(he_p.title)}</a>
-          <div class="he_list_meta">${he_escapeHtml(he_p.shop)} · ${he_escapeHtml(he_p.category_name || '')}</div>
-          <div class="he_list_meta">★ ${Number(he_p.rating || 0).toFixed(1)} · 已售 ${he_p.sales} · ${he_escapeHtml(he_p.address || '')}</div>
-        </div>
-        <div class="he_list_footer">
-          <div class="he_price_group">
-            <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_p.price)}</strong>
-            ${he_p.original_price > he_p.price ? `<del class="he_price_old">¥${he_formatYuan(he_p.original_price)}</del>` : ''}
-          </div>
-          <button type="button" class="he_primary_btn" data-add-id="${he_p.id}">加入购物车</button>
-        </div>
-      </div>
-    </article>
-  `).join('');
+  he_stack.innerHTML = he_grid ? he_productGridHtml(he_list) : he_productListHtml(he_list);
 }
 
 function he_renderPagination() {
@@ -139,25 +136,36 @@ async function he_fetchList() {
   if (he_listState.category_id) he_query.set('category_id', he_listState.category_id);
   if (he_listState.kw) he_query.set('kw', he_listState.kw);
 
+  const he_requestId = ++he_listState.requestId;
   const he_data = await he_api(`/products?${he_query.toString()}`);
+  if (he_requestId !== he_listState.requestId) return;
   he_listState.total = he_data.total || 0;
-  he_renderProducts(he_data.list || []);
+  he_listState.items = he_data.list || [];
+  he_renderProducts();
   he_renderPagination();
 }
 
 async function he_initList() {
-  he_renderBottomNav('list');
+  he_renderBottomNav('home');
   he_initScrollHelpers();
-  he_renderUserBadge('.he_user_badge');
   he_readUrlParams();
+  he_bindQuickAdd(document.querySelector('.he_list_results'));
+  document.querySelector('.he_view_toggle').addEventListener('click', () => {
+    he_listState.grid = !he_listState.grid;
+    localStorage.setItem(he_storageKeys.listLayout, he_listState.grid ? 'grid' : 'list');
+    he_renderProducts();
+  });
 
   const he_input = document.querySelector('.he_search_input');
   if (he_input) he_input.value = he_listState.kw;
   he_renderSortChips();
-  he_renderSearchHistory();
+  if (he_listState.kw) he_recordSearchKeyword(he_listState.kw);
+  else he_renderSearchHistory();
 
   document.querySelector('.he_search_form')?.addEventListener('submit', (he_ev) => {
     he_ev.preventDefault();
+    window.clearTimeout(he_listState.debounceTimer);
+    he_input.blur();
     he_listState.kw = he_input ? he_input.value.trim() : '';
     he_listState.page = 1;
     he_recordSearchKeyword(he_listState.kw);
@@ -215,26 +223,12 @@ async function he_initList() {
       .catch((he_err) => he_toast(he_err.message));
   });
 
-  document.querySelector('.he_list_stack')?.addEventListener('click', async (he_ev) => {
-    const he_addBtn = he_ev.target.closest('[data-add-id]');
-    if (!he_addBtn) return;
-    he_addBtn.disabled = true;
-    try {
-      await he_api('/cart', { method: 'POST', body: { product_id: Number(he_addBtn.dataset.addId), qty: 1 } });
-      he_toast('已加入购物车');
-    } catch (he_err) {
-      he_toast(he_err.message);
-    } finally {
-      he_addBtn.disabled = false;
-    }
-  });
-
   try {
     he_listState.categories = (await he_api('/categories')) || [];
     he_renderCategoryTabs();
     await he_fetchList();
   } catch (he_err) {
-    const he_stack = document.querySelector('.he_list_stack');
+    const he_stack = document.querySelector('.he_list_results');
     if (he_stack) {
       he_stack.innerHTML = he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './list.html');
     }
