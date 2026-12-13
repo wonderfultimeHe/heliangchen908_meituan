@@ -1265,3 +1265,156 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
     }
   }
   ```
+
+---
+
+## 小团探店推荐卡片的商品图片
+
+- 修改时间为 2026-12-12 19:49（北京时间）。
+- `POST /api/ai/chat` 支持游客访问。通用参数、会话与鉴权规则沿用前文。推荐商品查询补取 `he_products.image`，返回真实本地图片文件名。未配置模型密钥时，回复提供校园商品推荐和查看详情的操作提示。
+- 请求中的 `message` 为提问，`persona` 选择角色，`provider` 选择服务商，`persist` 控制会话保存，`stream` 控制是否使用 SSE。
+
+```json
+{
+  "message": "推荐10元以内的奶茶",
+  "persona": "assistant",
+  "provider": "siliconflow",
+  "persist": false,
+  "stream": false
+}
+```
+
+以下为本地临时库的 HTTP 200 响应。开启流式传输时，`meta.matchedProducts` 和 `done.data.matchedProducts` 也包含相同的图片字段。
+
+```json
+{
+  "code": 0,
+  "msg": "回复成功",
+  "data": {
+    "reply": "在软件园校区附近，可以看看这几款。\n\n**茉莉鲜奶茶** · ¥9.9 · ★ 4.7\n软件园茶铺（软件园路校园步行区）\n\n**蜜雪冰城冰鲜柠檬水** · ¥4 · ★ 4.8\n蜜雪冰城（软件园商圈）（软件园路沿街自取点）\n\n**手打香水柠檬茶** · ¥8.5 · ★ 4.6\n园区柠檬站（软件园校区周边饮品区）\n\n点下方商品卡片就能看详情。",
+    "mode": "local-fallback",
+    "provider": "siliconflow",
+    "model": "deepseek-ai/DeepSeek-V4-Flash",
+    "persona": "assistant",
+    "sessionId": null,
+    "compressed": false,
+    "summary": "",
+    "usage": {
+      "prompt_tokens": 730,
+      "completion_tokens": 117,
+      "total_tokens": 847,
+      "estimated": true
+    },
+    "cost": {
+      "currency": "CNY",
+      "input_per_1m": 0,
+      "output_per_1m": 0,
+      "total_cny": 0,
+      "is_free": true
+    },
+    "matchedProducts": [
+      {
+        "id": 2,
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "price": 9.9,
+        "original_price": 13,
+        "image": "tea.jpg",
+        "rating": 4.7
+      },
+      {
+        "id": 3,
+        "title": "蜜雪冰城冰鲜柠檬水",
+        "shop": "蜜雪冰城（软件园商圈）",
+        "price": 4,
+        "original_price": 5,
+        "image": "mixuetea.jpg",
+        "rating": 4.8
+      },
+      {
+        "id": 4,
+        "title": "手打香水柠檬茶",
+        "shop": "园区柠檬站",
+        "price": 8.5,
+        "original_price": 11,
+        "image": "lemon.jpg",
+        "rating": 4.6
+      }
+    ]
+  }
+}
+```
+
+---
+
+## 手机端购物车与确认订单
+
+修改时间为 2026-12-13 22:43（北京时间）。以下两个接口均须在请求头提供 `Authorization: Bearer <token>`，只操作登录用户自己的数据。未登录或凭据过期返回 HTTP 401。
+
+### `GET /api/cart`
+
+请求示例为 `GET /api/cart`，无需查询参数。购物车条目增加原价 `original_price`（元）及地址 `address`。下架商品保留在列表，`selected_total_cents` 只合计在售且已选中的商品。
+
+成功响应为 HTTP 200。
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "list": [
+      {
+        "id": 10,
+        "user_id": 10,
+        "product_id": 2,
+        "qty": 2,
+        "selected": 1,
+        "created_at": "2026-12-13 14:40:00",
+        "title": "茉莉鲜奶茶",
+        "shop": "软件园茶铺",
+        "image": "tea.jpg",
+        "price": 9.9,
+        "status": "active",
+        "original_price": 13,
+        "address": "软件园路校园步行区"
+      }
+    ],
+    "selected_total_cents": 1980
+  }
+}
+```
+
+### `POST /api/orders`
+
+使用 JSON 请求体。可选的 `remark` 为订单备注。可选的 `expected_total_cents` 为用户确认的总价（非负整数，单位为分）。后端按数据库现价逐件换算为分再乘数量，若与确认金额不同，整个事务回滚。
+
+| 方式 | 请求体示例 | 对购物车的影响 |
+| --- | --- | --- |
+| 详情页直接下单 | `{"product_id":2,"qty":2,"remark":"三分糖，少冰","expected_total_cents":1980}` | 商品 ID 和件数均为正整数。完整保留购物车 |
+| 指定购物车记录 | `{"cartIds":[10],"remark":"三分糖，少冰","expected_total_cents":1980}` | 只移除成功结算的记录，数组元素为购物车记录 ID |
+| 结算本人已勾选项 | `{}` | 结算成功后移除选中记录。若含下架商品，拒绝整单 |
+
+成功响应为 HTTP 201。
+
+```json
+{
+  "code": 0,
+  "msg": "ok",
+  "data": {
+    "id": 14,
+    "order_no": "HEcde7279e-1689-4767-9e5e-b9288717ed32",
+    "user_id": 10,
+    "total_cents": 1980,
+    "status": "pending",
+    "remark": "三分糖，少冰",
+    "created_at": "2026-12-13 14:42:02",
+    "items": [{"product_id":2,"title":"茉莉鲜奶茶","qty":2,"unit_cents":990}]
+  }
+}
+```
+
+两种来源混用、直接购买参数不全、数量或金额格式错误、购物车为空或含无效记录时返回 HTTP 400。直接购买的商品不存在或已下架时返回 HTTP 404。确认金额不符时返回 HTTP 409，示例如下。
+
+```json
+{"code":409,"msg":"金额已变化，请刷新后重新确认","data":null}
+```
