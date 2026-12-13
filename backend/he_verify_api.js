@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 const he_assert = require('node:assert/strict');
 const he_fs = require('node:fs');
@@ -184,6 +184,34 @@ he_test('校园业务 HTTP 验收', async (he_t) => {
       he_assert.equal(he_disk.exec('SELECT total_cents FROM he_orders WHERE id=?', [he_receipt.id])[0].values[0][0], 116);
       he_assert.deepEqual(he_disk.exec('SELECT id FROM he_cart WHERE user_id=?', [he_user.id]), []);
     } finally { he_disk.close(); }
+  });
+
+  await he_t.test('直接购买保留同款购物车、金额变化回滚、下架商品不计入合计', async () => {
+    const he_item = await he_http('POST', '/cart', he_buyer, { product_id: he_product.id, qty: 3 }, 201);
+    const he_cart = await he_http('GET', '/cart', he_buyer);
+    he_assert.equal(he_cart.selected_total_cents, 87);
+    he_assert.equal(he_cart.list[0].original_price, he_product.original_price);
+    he_assert.equal(he_cart.list[0].address, he_product.address);
+    const he_direct = { product_id: he_product.id, qty: 2, expected_total_cents: 58 };
+    const he_place = (he_payload, he_status) => he_http('POST', '/orders', he_buyer, he_payload, he_status);
+    const he_before = (await he_http('GET', '/orders', he_buyer)).total;
+    await he_place({ ...he_direct, cartIds: [he_item.id] }, 400);
+    await he_place({ ...he_direct, qty: 0 }, 400);
+    await he_place({ qty: 1 }, 400);
+    await he_place({ ...he_direct, expected_total_cents: 1 }, 409);
+    await he_place({ cartIds: [he_item.id], expected_total_cents: 58 }, 409);
+    he_assert.deepEqual(await he_http('GET', '/cart', he_buyer), he_cart);
+    await he_manage('PUT', 'products/' + he_product.id, { status: 'inactive' });
+    he_assert.equal((await he_http('GET', '/cart', he_buyer)).selected_total_cents, 0);
+    await he_place(he_direct, 404);
+    await he_manage('PUT', 'products/' + he_product.id, { status: 'active' });
+    const he_buy = await he_place({ ...he_direct, price: 0, status: 'paid' }, 201);
+    he_assert.equal(he_buy.total_cents, 58);
+    he_assert.equal(he_buy.status, 'pending');
+    he_assert.equal(he_buy.items[0].qty, 2);
+    he_assert.equal((await he_http('GET', '/orders', he_buyer)).total, he_before + 1);
+    he_assert.deepEqual(await he_http('GET', '/cart', he_buyer), he_cart);
+    await he_http('DELETE', '/cart/' + he_item.id, he_buyer);
   });
 
   await he_t.test('仪表盘每项与真实明细独立核对', async () => {

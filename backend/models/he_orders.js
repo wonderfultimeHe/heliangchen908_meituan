@@ -1,13 +1,14 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-10 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
  */
 const { randomUUID: he_randomUUID } = require('node:crypto');
 const { he_query, he_transaction } = require('../config/he_db');
 const { he_check, he_integer, he_flag, he_text } = require('../utils/he_validation');
 const { he_page, he_search } = require('./he_listing');
 
-const he_cartSelect = `SELECT c.*, p.title, p.shop, p.image, p.price, p.status
-  FROM he_cart c JOIN he_products p ON p.id = c.product_id WHERE c.user_id = ?`;
+const he_cartColumns = 'c.*, p.title, p.shop, p.image, p.price, p.status';
+const he_cartFrom = 'FROM he_cart c JOIN he_products p ON p.id = c.product_id WHERE c.user_id = ?';
+const he_cartSelect = `SELECT ${he_cartColumns} ${he_cartFrom}`;
 const he_statuses = ['pending', 'paid', 'completed', 'cancelled'];
 
 function he_snapshot(he_row) {
@@ -34,8 +35,9 @@ function he_createOrder(he_tx, he_userId, he_products, he_remark, he_status = 'p
 }
 
 async function he_cart(he_userId) {
-  const he_rows = await he_query(he_cartSelect + ' ORDER BY c.id DESC', [he_userId]);
-  const he_items = he_rows.filter((he_row) => he_row.selected).map(he_snapshot);
+  const he_rows = await he_query(`SELECT ${he_cartColumns}, p.original_price, p.address
+    ${he_cartFrom} ORDER BY c.id DESC`, [he_userId]);
+  const he_items = he_rows.filter((he_row) => he_row.selected && he_row.status === 'active').map(he_snapshot);
   return { list: he_rows, selected_total_cents: he_totalCents(he_items) };
 }
 
@@ -85,6 +87,8 @@ function he_deleteCart(he_userId, he_id) {
 }
 
 function he_checkout(he_userId, he_body) {
+  const he_direct = he_body.product_id !== undefined || he_body.qty !== undefined;
+  he_check(!he_direct || he_body.cartIds === undefined, '直接购买不能同时提交购物车记录');
   let he_ids;
   if (he_body.cartIds !== undefined) {
     he_check(Array.isArray(he_body.cartIds) && he_body.cartIds.length, 'cartIds 必须是非空数组');
@@ -92,13 +96,26 @@ function he_checkout(he_userId, he_body) {
     he_check(new Set(he_ids).size === he_ids.length, 'cartIds 包含重复记录');
   }
   const he_remark = he_text(he_body.remark ?? '', 'remark', true);
+  const he_expected = he_body.expected_total_cents === undefined
+    ? null : he_integer(he_body.expected_total_cents, 'expected_total_cents', 0);
   return he_transaction((he_tx) => {
-    const he_filter = he_ids ? 'c.id IN (SELECT value FROM json_each(?))' : 'c.selected = 1';
-    const he_params = he_ids ? [he_userId, JSON.stringify(he_ids)] : [he_userId];
-    const he_rows = he_tx.he_query(he_cartSelect + ' AND ' + he_filter + ' ORDER BY c.id', he_params);
-    he_check(he_rows.length && (!he_ids || he_rows.length === he_ids.length), '没有可结算的购物车项或记录不属于当前用户');
-    he_check(he_rows.every((he_row) => he_row.status === 'active'), '购物车含已下架商品');
+    let he_rows;
+    if (he_direct) {
+      const he_id = he_integer(he_body.product_id, 'product_id');
+      const he_qty = he_integer(he_body.qty, 'qty');
+      he_rows = he_tx.he_query(`SELECT id AS product_id, title, price, ? AS qty
+        FROM he_products WHERE id = ? AND status = 'active'`, [he_qty, he_id]);
+      he_check(he_rows.length, '商品不存在或已下架', 404);
+    } else {
+      const he_filter = he_ids ? 'c.id IN (SELECT value FROM json_each(?))' : 'c.selected = 1';
+      const he_params = he_ids ? [he_userId, JSON.stringify(he_ids)] : [he_userId];
+      he_rows = he_tx.he_query(he_cartSelect + ' AND ' + he_filter + ' ORDER BY c.id', he_params);
+      he_check(he_rows.length && (!he_ids || he_rows.length === he_ids.length), '没有可结算的购物车项或记录不属于当前用户');
+      he_check(he_rows.every((he_row) => he_row.status === 'active'), '购物车含已下架商品');
+    }
     const he_result = he_createOrder(he_tx, he_userId, he_rows, he_remark);
+    he_check(he_expected === null || he_result.total_cents === he_expected, '金额已变化，请刷新后重新确认', 409);
+    if (he_direct) return he_result;
     const he_removed = he_tx.he_execute('DELETE FROM he_cart WHERE user_id = ? AND id IN (SELECT value FROM json_each(?))',
       [he_userId, JSON.stringify(he_rows.map((he_row) => he_row.id))]);
     he_check(he_removed === he_rows.length, '购物车状态已变化，请重试', 409);
