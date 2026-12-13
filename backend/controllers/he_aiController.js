@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6
  */
 const { he_query } = require('../config/he_db');
 const { he_sendSuccess, he_sendError } = require('../utils/he_response');
@@ -73,7 +73,7 @@ function he_mapLlmError(he_err, he_serviceName) {
 
 async function he_matchCampusProducts(he_question) {
   const he_products = await he_query(
-    `SELECT p.id, p.title, p.shop, p.price, p.original_price, p.sales, p.rating, p.address, p.description, p.tags, c.name AS category_name
+    `SELECT p.id, p.title, p.shop, p.image, p.price, p.original_price, p.sales, p.rating, p.address, p.description, p.tags, c.name AS category_name
      FROM he_products p
      JOIN he_categories c ON c.id = p.category_id
      WHERE p.status = 'active'
@@ -155,19 +155,20 @@ function he_buildChatFallback(he_persona, he_userText, he_matched, he_ragHints) 
     const he_prodLines = he_matched
       .map((he_p) => `- **${he_p.shop}**｜${he_p.title}（¥${he_p.price}，地址：${he_p.address}）`)
       .join('\n');
-    return `### 校园客服为您解答\n\n${he_docLines}\n\n**相关在售服务：**\n${he_prodLines}\n\n> 当前处于本地知识与数据库直连模式（未配置平台 API Key 时自动启用）；在 \`backend/.env\` 填入硅基流动或七牛云密钥即可切换实时大模型回答。`;
+    return he_prodLines ? `${he_docLines}\n\n**相关在售服务**\n${he_prodLines}` : he_docLines;
   }
 
+  if (!he_matched.length) return '附近暂时没有在售商品，稍后再来看看吧。';
   const he_recList = he_matched
-    .map((he_p, he_i) => `${he_i + 1}. **${he_p.shop}** — 「${he_p.title}」：**¥${he_p.price}**（原价 ¥${he_p.original_price}，★ ${he_p.rating}，已售 ${he_p.sales}，位于${he_p.address}）`)
-    .join('\n');
+    .map((he_p) => `**${he_p.title}** · ¥${he_p.price} · ★ ${he_p.rating}\n${he_p.shop}（${he_p.address}）`)
+    .join('\n\n');
 
   return [
-    `嗨！结合软件园校区当前在售数据库，针对你的需求「${he_q}」，小团为你挑选了以下几款好物：`,
+    '在软件园校区附近，可以看看这几款。',
     '',
     he_recList,
     '',
-    '点击下方**推荐商品卡片**即可直接查看套餐详情并下单！（当前未在 `backend/.env` 配置云端密钥，已自动启用本地数据库推荐降级模式）'
+    '点下方商品卡片就能看详情。'
   ].join('\n');
 }
 

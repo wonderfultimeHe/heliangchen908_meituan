@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-11 | 大模型：Gemini
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6
  */
 const he_assert = require('node:assert/strict');
 const he_crypto = require('node:crypto');
@@ -15,10 +15,10 @@ he_test('小团 LLM 对话、客服、RAG 知识库与评论结构化分析验�
 
   process.env.DB_PATH = he_path.join(he_dir, 'he_ai_test.sqlite');
   process.env.JWT_SECRET = he_crypto.randomBytes(32).toString('hex');
-  delete process.env.LLM_API_KEY;
-  delete process.env.SILICONFLOW_API_KEY;
-  delete process.env.QINIU_API_KEY;
-  delete process.env.LLM_BASE_URL;
+  process.env.LLM_API_KEY = '';
+  process.env.SILICONFLOW_API_KEY = '';
+  process.env.QINIU_API_KEY = '';
+  process.env.LLM_BASE_URL = '';
 
   const he_app = require('./app');
   const { he_initializeDatabase, he_query } = require('./config/he_db');
@@ -81,6 +81,10 @@ he_test('小团 LLM 对话、客服、RAG 知识库与评论结构化分析验�
     });
     he_assert.equal(he_chat.mode, 'local-fallback');
     he_assert.ok(Array.isArray(he_chat.matchedProducts) && he_chat.matchedProducts.length > 0);
+    for (const he_product of he_chat.matchedProducts) {
+      const [he_record] = await he_query('SELECT image FROM he_products WHERE id = ?', [he_product.id]);
+      he_assert.equal(he_product.image, he_record.image);
+    }
     he_assert.ok(he_chat.usage.total_tokens > 0);
 
     // 测试 SSE 流式输出 + 校园客服人设拒答无关问题
