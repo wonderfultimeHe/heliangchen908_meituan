@@ -99,7 +99,7 @@ function he_renderCategories(he_categories) {
     { name: '浏览记录', icon: 'he_history.svg', href: './profile.html#history' },
     { name: '问小团', icon: 'xiaotuan.png', href: './ai.html' },
     { name: '校园客服', icon: 'he_headset.svg', href: './ai.html?persona=support' },
-    { name: '项目导航', icon: 'he_menu.svg', href: './index.html' }
+    { name: '项目导航', icon: 'he_menu.svg', href: './portal.html' }
   );
   const he_groups = [he_shortcuts];
   for (let he_i = 0; he_i < he_catalog.length; he_i += 15) {
@@ -436,7 +436,7 @@ async function he_initHome() {
   } catch (he_err) {
     const he_feed = document.querySelector('.he_feed_grid');
     if (he_feed) {
-      he_feed.innerHTML = `<div class="he_feed_message">${he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './home.html')}</div>`;
+      he_feed.innerHTML = `<div class="he_feed_message">${he_renderEmptyState(`加载失败：${he_err.message}`, '重新加载', './index.html')}</div>`;
     }
   }
 }

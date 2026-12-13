@@ -17,7 +17,11 @@ const he_app = he_express();
 
 he_app.use(he_cors());
 he_app.use(he_express.json({ limit: '1mb' }));
-// 页面单独归档，仍可用 /、/home.html 等原有地址访问。
+// 旧首页书签保留查询参数，统一进入商城。
+he_app.get(['/home.html', '/html/home.html'], (he_req, he_res) => {
+  const he_query = he_req.originalUrl.indexOf('?');
+  he_res.redirect(302, '/index.html' + (he_query < 0 ? '' : he_req.originalUrl.slice(he_query)));
+});
 he_app.use(he_express.static(he_path.join(he_config.frontendDir, 'html')));
 he_app.use(he_express.static(he_config.frontendDir));
 he_app.use('/api', he_healthRoutes);

@@ -164,7 +164,7 @@ function he_renderBottomNav(he_activeKey) {
   if (!he_nav) return;
 
   const he_tabs = [
-    { key: 'home', href: './home.html', label: '首页', img: 'he_home.svg' },
+    { key: 'home', href: './index.html', label: '首页', img: 'he_home.svg' },
     { key: 'video', href: './video.html', label: '视频', img: 'he_video.svg' },
     { key: 'ai', href: './ai.html', label: '小团', img: 'xiaotuan.png' },
     { key: 'cart', href: './cart.html', label: '购物车', img: 'he_cart.svg' },
@@ -392,7 +392,7 @@ function he_confirmOrder(he_items, he_payload, he_afterOrder) {
         <div class="he_confirm_summary">待支付 <strong>¥${he_formatCents(he_order.total_cents)}</strong></div>
         <small>订单号　${he_escapeHtml(he_order.order_no)}</small>
         <a class="he_primary_btn" href="./profile.html#orders">查看我的订单</a>
-        <a class="he_secondary_btn" href="./home.html">继续逛逛</a>
+        <a class="he_secondary_btn" href="./index.html">继续逛逛</a>
       </div>`);
       if (he_afterOrder) await he_afterOrder();
     } catch (he_error) {

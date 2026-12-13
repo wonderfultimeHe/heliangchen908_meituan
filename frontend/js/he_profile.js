@@ -63,7 +63,7 @@ function he_renderOrderTab(he_status) {
   const he_orders = he_profileState.orders.filter((he_o) => he_status === 'orders' || he_o.status === he_status);
   const he_help = he_status === 'cancelled' ? '<a class="he_service_link" href="./ai.html?persona=support">需要售后帮助？联系校园客服 ›</a>' : '';
   return `<nav class="he_order_filters">${he_nav}</nav>${he_help}` +
-    (he_orders.length ? he_orderCards(he_orders) : he_renderEmptyState('这里还没有订单', '去逛逛', './home.html'));
+    (he_orders.length ? he_orderCards(he_orders) : he_renderEmptyState('这里还没有订单', '去逛逛', './index.html'));
 }
 
 function he_orderCards(he_orders) {
@@ -149,7 +149,7 @@ function he_renderAccountPage(he_page) {
         <p>账号　${he_escapeHtml(he_user.username)}</p>
         <p>手机　${he_escapeHtml(he_user.phone || '未填写')}</p>
         <p>邮箱　${he_escapeHtml(he_user.email || '未填写')}</p>
-        <a href="./home.html#place">校园地点　${he_escapeHtml(he_getPlace())} ›</a>
+        <a href="./index.html#place">校园地点　${he_escapeHtml(he_getPlace())} ›</a>
         <button type="button" class="he_secondary_btn he_logout_btn">退出登录</button>
       </div>`;
     case 'coupon':

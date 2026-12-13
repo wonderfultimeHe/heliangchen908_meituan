@@ -4633,3 +4633,16 @@ body {
   .he_admin_tabs { gap: 13px; }
   .he_admin_toolbar, .he_admin_pagination { padding-inline: 12px; }
 }
+
+.he_service_map {
+  margin: 16px 10px;
+  border-radius: 12px;
+  background: #fff;
+  color: #555;
+  font-size: 14px;
+  text-align: center;
+}
+
+.he_service_title { padding: 14px; cursor: pointer; }
+.he_service_links { display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: 10px; }
+.he_service_entry { padding: 12px 0; color: inherit; }

@@ -27,8 +27,8 @@
 ├── .gitignore                # Git 忽略清单（排除 node_modules 与 .env）
 ├── frontend/                 # Express 托管的前端目录
 │   ├── html/                 # 全部 11 个页面
-│   │   ├── index.html        # 项目门户首页
-│   │   ├── home.html         # 校园客户端首页
+│   │   ├── index.html        # 校园客户端首页
+│   │   ├── portal.html       # 项目导航
 │   │   ├── list.html         # 商品列表
 │   │   ├── detail.html       # 商品详情
 │   │   ├── cart.html         # 购物车与结算
@@ -89,8 +89,8 @@ npm.cmd ci --registry=https://registry.npmmirror.com
   ```
 
 ### 4. 访问验证
-- 门户首页：`http://localhost:8908/`
-- 手机客户端 `http://localhost:8908/home.html`
+- 手机客户端 `http://localhost:8908/` 或 `http://localhost:8908/index.html`，旧地址 `/home.html` 自动跳转并保留查询参数。
+- 项目导航 `http://localhost:8908/portal.html`
 - 商家后台：`http://localhost:8908/admin.html`
 - 后端健康检查接口：`http://localhost:8908/api/health`
 
@@ -123,8 +123,8 @@ npm.cmd ci --registry=https://registry.npmmirror.com
 
 | 分区 | 页面 | 功能 |
 | --- | --- | --- |
-| 前台 | `/index.html` | 项目导航、服务状态、Canvas 粒子背景 |
-| 前台 | `/home.html` | 校园地址、三排服务入口、闪购、推荐轮播、特价团与商品筛选 |
+| 前台 | `/index.html` | 校园地址、三排服务入口、闪购、推荐轮播、特价团与商品筛选 |
+| 前台 | `/portal.html` | 项目导航、服务状态、Canvas 粒子背景 |
 | 前台 | `/list.html` | 分类、关键词搜索、排序和分页 |
 | 前台 | `/detail.html?id=3` | 商品详情、口碑评价、相关推荐与加购 |
 | 前台 | `/cart.html` | 按店铺分组、勾选、修改数量和提交订单 |

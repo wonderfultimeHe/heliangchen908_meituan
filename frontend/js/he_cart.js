@@ -133,7 +133,7 @@ function he_renderCart() {
   const he_groups = he_cartState.filter === 'inactive' ? '' : he_cartGroups(he_activeCart());
   const he_inactive = he_cartState.filter === 'active' ? '' : he_inactiveRows(he_inactiveCart());
   const he_empty = he_cartState.filter === 'inactive' ? '没有失效商品' : '暂无可结算商品';
-  he_main.innerHTML = (he_groups + he_inactive) || he_renderEmptyState(he_empty, '去逛逛', './home.html');
+  he_main.innerHTML = (he_groups + he_inactive) || he_renderEmptyState(he_empty, '去逛逛', './index.html');
 }
 
 async function he_loadCartData() {

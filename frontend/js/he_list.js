@@ -137,7 +137,8 @@ async function he_fetchList() {
   if (he_listState.kw) he_query.set('kw', he_listState.kw);
 
   const he_requestId = ++he_listState.requestId;
-  const he_data = await he_api(`/products?${he_query.toString()}`);
+  const he_path = he_listState.kw ? '/products/search' : '/products';
+  const he_data = await he_api(`${he_path}?${he_query.toString()}`);
   if (he_requestId !== he_listState.requestId) return;
   he_listState.total = he_data.total || 0;
   he_listState.items = he_data.list || [];
