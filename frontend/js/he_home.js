@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6
  */
 
 const he_homeState = {
@@ -21,6 +21,7 @@ function he_renderPlace() {
 function he_openPlaceModal() {
   const he_presets = [
     '大连东软信息学院(软件园校区)',
+    '大连东软信息学院(软件园校区)G7号公寓',
     '软件园校区食堂取餐区',
     '软件园校区A座教学楼',
     '软件园路校园步行街'
@@ -73,21 +74,27 @@ function he_renderCategories(he_categories) {
     href: `./list.html?category_id=${he_cat.id}`
   }));
   const he_categoryUrl = (he_name) => he_catalog.find((he_cat) => he_cat.name === he_name)?.href || './list.html';
+  const he_plans = {
+    health: ['就诊与购药备忘', '填写医院、科室或购药清单'],
+    cinema: ['电影演出计划', '填写片名、演出与场馆'],
+    errand: ['跑腿代取清单', '填写取件地点和物品'],
+    travel: ['机票火车票行程', '填写出发地、目的地与班次']
+  };
   const he_shortcuts = [
     ['外卖', 'kangaroo.png', he_categoryUrl('校园简餐')],
     ['团购', 'ticket.png', he_categoryUrl('周末聚餐')],
     ['酒店/旅行', 'hotelicon.png', he_categoryUrl('周边住宿')],
     ['闪购', 'he_fast.svg', './list.html?sort=price_asc'],
-    ['领券中心', 'he_gift_color.svg', './profile.html#coupon'],
+    ['看病买药', 'he_medicine.svg', 'health'],
     ['美食', 'cutlery.png', './list.html'],
-    ['茶饮果饮', 'he_bubbletea.svg', he_categoryUrl('茶饮果饮'), '人气'],
-    ['咖啡烘焙', 'he_coffee.svg', he_categoryUrl('咖啡烘焙')],
-    ['拼好饭', 'rice.png', './list.html?kw=饭'],
-    ['视频探店', 'he_cat.svg', './video.html'],
-    ['现炒小馆', 'he_pan.svg', he_categoryUrl('现炒小馆')],
-    ['西式快餐', 'he_pizza.svg', he_categoryUrl('西式快餐')],
-    ['水果零食', 'he_fruit.svg', he_categoryUrl('鲜果零食')],
-    ['校园优选', 'he_tree.svg', './list.html?sort=rating', '高分'],
+    ['休闲玩乐', 'he_leisure.svg', './video.html'],
+    ['民宿公寓', 'he_house.svg', he_categoryUrl('周边住宿')],
+    ['拼好饭', 'rice.png', './list.html?kw=饭', '拼单'],
+    ['电影演出', 'he_cat.svg', 'cinema'],
+    ['跑腿', 'he_runner.svg', 'errand'],
+    ['机票火车票', 'he_trip.svg', 'travel'],
+    ['蔬菜水果', 'he_basket.svg', he_categoryUrl('鲜果零食')],
+    ['免费水果', 'he_tree.svg', 'fruit', '种果树'],
     ['更多服务', 'he_grid.svg', '']
   ].map(([he_name, he_icon, he_href, he_badge]) => ({
     name: he_name, icon: he_icon, href: he_href, badge: he_badge
@@ -114,6 +121,9 @@ function he_renderCategories(he_categories) {
         <img src="${he_imgSrc(he_entry.icon)}" alt="">
         ${he_entry.badge ? `<span class="he_cat_badge">${he_escapeHtml(he_entry.badge)}</span>` : ''}
       </span><span class="he_cat_name">${he_escapeHtml(he_entry.name)}</span>`;
+      if (Object.hasOwn(he_plans, he_entry.href) || he_entry.href === 'fruit') {
+        return `<button type="button" class="he_cat_item" data-service="${he_entry.href}">${he_body}</button>`;
+      }
       return he_entry.href
         ? `<a class="he_cat_item" href="${he_entry.href}">${he_body}</a>`
         : `<button type="button" class="he_cat_item" data-group="1">${he_body}</button>`;
@@ -122,6 +132,11 @@ function he_renderCategories(he_categories) {
     `<button type="button" aria-label="第${he_i + 1}页" data-group="${he_i}" aria-pressed="${he_i === 0}"></button>`
   ).join('');
   document.querySelector('.he_cat_panel').addEventListener('click', (he_event) => {
+    const he_service = he_event.target.closest('[data-service]')?.dataset.service;
+    if (he_service === 'fruit') return he_openFruitTree(he_categoryUrl('鲜果零食'));
+    if (he_service && Object.hasOwn(he_plans, he_service)) {
+      return he_openNotebook(he_service, ...he_plans[he_service], true);
+    }
     const he_btn = he_event.target.closest('[data-group]');
     if (he_btn) he_pages.scrollLeft = Number(he_btn.dataset.group) * he_pages.clientWidth;
   });
@@ -129,6 +144,23 @@ function he_renderCategories(he_categories) {
     const he_page = Math.round(he_pages.scrollLeft / he_pages.clientWidth);
     he_dots.querySelectorAll('button').forEach((he_dot, he_i) => he_dot.setAttribute('aria-pressed', String(he_page === he_i)));
   }, { passive: true });
+}
+
+function he_openFruitTree(he_href) {
+  const he_key = `he_mt_tree_${he_getUser()?.id || 'guest'}`;
+  const he_today = new Date().toLocaleDateString('sv-SE');
+  const he_days = he_getStorageList(he_key);
+  const he_done = he_days.includes(he_today);
+  he_openModal('免费水果 · 校园果树', `<div class="he_record_box">
+    <img class="he_tree_art" src="/images/he_tree.svg" alt="">
+    <h3>已浇水 ${he_days.length} 天 · 收获 ${Math.floor(he_days.length / 3)} 个果实</h3>
+    <p>每天浇水一次，每 3 天收获一个虚拟水果。本机体验，不兑换实物。</p>
+    <button type="button" class="he_primary_btn he_water_tree" ${he_done ? 'disabled' : ''}>${he_done ? '今日已浇水' : '给果树浇水'}</button>
+    <a href="${he_href}">选购校园鲜果 ›</a></div>`);
+  document.querySelector('.he_water_tree').addEventListener('click', () => {
+    he_saveStorageList(he_key, [...he_days, he_today]);
+    he_openFruitTree(he_href);
+  }, { once: true });
 }
 
 function he_moveSlide(he_nextIndex) {
@@ -255,7 +287,7 @@ function he_renderDeals(he_products) {
           <a class="he_deal_row" href="./detail.html?id=${he_p.id}">
             <img src="${he_imgSrc(he_p.image)}" alt="${he_escapeHtml(he_p.title)}">
             <div class="he_deal_info">
-              <span class="he_deal_name">${he_escapeHtml(he_p.title)}</span>
+              <span class="he_deal_name">${he_escapeHtml(he_p.shop)} · ${he_escapeHtml(he_p.title)}</span>
               <span class="he_deal_sub">${he_off}折</span>
               <div class="he_price_group">
                 <strong class="he_price_now"><small>¥</small>${he_formatYuan(he_p.price)}</strong>
@@ -402,6 +434,14 @@ function he_openPhotoSearch() {
 
 async function he_initHome() {
   he_renderBottomNav('home');
+  document.querySelector('.he_bottom_active').addEventListener('click', (he_event) => {
+    he_event.preventDefault();
+    const he_feed = document.querySelector('.he_section_bar');
+    const he_search = document.querySelector('.he_sticky_search');
+    const he_target = window.scrollY + he_feed.getBoundingClientRect().top - he_search.offsetHeight;
+    window.scrollTo({ top: window.scrollY >= he_target - 8 ? 0 : he_target,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
   he_initScrollHelpers();
   he_renderPlace();
   he_bindQuickAdd(document.querySelector('.he_feed_grid'));

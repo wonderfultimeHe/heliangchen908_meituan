@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6
  */
 
 const he_profileState = { user: null, orders: [], products: [], ready: false, error: '' };
@@ -13,7 +13,9 @@ const he_statusLabelMap = {
 const he_pageTitles = {
   orders: '全部订单', ...he_statusLabelMap,
   favorites: '我的收藏', history: '浏览记录', settings: '账号设置',
-  coupon: '红包卡券', member: '会员中心', wallet: '校园钱包'
+  coupon: '红包卡券', member: '会员中心', wallet: '校园钱包',
+  reviews: '待评价', aftersale: '退款售后', coins: '美团币', invoice: '开发票',
+  surprise: '惊喜多选1', hotel: '延迟退房', tools: '更多工具'
 };
 
 function he_loginUrl() {
@@ -34,26 +36,81 @@ function he_renderDashboard() {
   const he_completed = he_count('completed');
   const he_stars = Math.min(5, he_completed);
   document.querySelector('.he_vip_stars').innerHTML = `${'★'.repeat(he_stars)}<span>${'★'.repeat(5 - he_stars)}</span>`;
-  document.querySelector('.he_vip_caption').textContent = he_user ? `校园订单已完成 ${he_completed} 单` : '登录享软件园校区专属权益';
+  document.querySelector('.he_vip_caption').textContent = he_user ? `成长进度 ${he_stars} / 5 星` : '登录享软件园校区专属权益';
   document.querySelector('.he_profile_grid [href="#paid"]').classList.toggle('he_has_orders', he_count('paid') > 0);
 
+  // 根据在售商品原价和现价展示真实优惠，不把商品差额计为券余额。
   const he_picks = new Map();
-  for (const he_item of [...he_products].sort((he_a, he_b) => he_a.price - he_b.price)) {
-    if (!he_picks.has(he_item.category_id)) he_picks.set(he_item.category_id, he_item);
+  for (const he_item of [...he_products].sort((he_a, he_b) => (he_b.original_price - he_b.price) - (he_a.original_price - he_a.price))) {
+    if (he_item.price < he_item.original_price && !he_picks.has(he_item.category_id)) he_picks.set(he_item.category_id, he_item);
     if (he_picks.size === 3) break;
   }
   document.querySelector('.he_vip_picks').innerHTML = [...he_picks.values()].map((he_p) => `
     <a href="./detail.html?id=${he_p.id}">
-      <strong><small>¥</small>${he_formatYuan(he_p.price)}</strong><span>${he_escapeHtml(he_p.category_name)}</span>
+      <strong><small>¥</small>${he_formatYuan(he_p.original_price - he_p.price)}</strong><span>${he_escapeHtml(he_p.category_name)}优惠</span>
     </a>`).join('');
   document.querySelector('.he_pending_total').textContent = he_user ? he_count('pending') + ' 笔' : '—';
-  document.querySelector('.he_paid_total').textContent = he_user ? he_count('paid') + ' 笔' : '—';
-  document.querySelector('.he_coupon_total').textContent = he_user ? Number(he_user.coupon_claimed) + ' 张' : '—';
+  const he_last = he_billedOrders()[0];
+  document.querySelector('.he_account_status').textContent = he_user ? '已登录' : '—';
+  document.querySelector('.he_last_bill').textContent = he_last ? '¥' + he_formatCents(he_last.total_cents) : '—';
+  document.querySelector('.he_profile_grid [href="#reviews"]').classList.toggle('he_has_orders', Boolean(he_profileState.reviews?.length));
+  he_renderSurvey();
   const he_claim = document.querySelector('.he_profile_coupon_btn');
   he_claim.textContent = he_user?.coupon_claimed ? '已领取' : '一键领取';
   he_claim.disabled = Boolean(he_user?.coupon_claimed);
   document.querySelector('.he_profile_dashboard .he_feed_grid').innerHTML =
-    he_productGridHtml([...he_products].sort((he_a, he_b) => he_b.sales - he_a.sales).slice(0, 6));
+    he_productGridHtml([...he_products].sort((he_a, he_b) => he_b.sales - he_a.sales), true);
+}
+
+function he_billedOrders() {
+  return he_profileState.orders.filter((he_order) => ['paid', 'completed'].includes(he_order.status));
+}
+
+function he_surveyKey() {
+  return `he_mt_survey_${he_profileState.user?.id || 'guest'}`;
+}
+
+function he_renderSurvey() {
+  const he_score = localStorage.getItem(he_surveyKey());
+  const he_survey = document.querySelector('.he_survey');
+  he_survey.hidden = he_score === 'closed';
+  he_survey.querySelector('.he_survey_scores').innerHTML =
+    ['非常困难', '比较困难', '一般', '比较容易', '非常容易'].map((he_label, he_i) =>
+      `<button type="button" class="he_score_option" data-score="${he_i + 1}" aria-pressed="${Number(he_score) === he_i + 1}">
+        ${he_i + 1}<small>${he_label}</small></button>`).join('');
+  he_survey.querySelector('.he_survey_result').textContent =
+    Number(he_score) ? '感谢反馈，评分已保存在本机。' : '';
+}
+
+// 同一商品重复购买时，仅检查最近一次已完成的订单。
+async function he_loadReviewQueue() {
+  const he_user = he_profileState.user;
+  if (!he_user) return;
+  const he_queue = new Map();
+  for (const he_order of he_profileState.orders) {
+    if (he_order.status !== 'completed') continue;
+    for (const he_item of he_order.items) {
+      if (!he_queue.has(he_item.product_id)) he_queue.set(he_item.product_id, he_order.created_at);
+    }
+  }
+  const he_candidates = he_profileState.products.filter((he_p) => he_queue.has(he_p.id));
+  const he_pending = [];
+  let he_failed = false;
+  for (const he_item of he_candidates) {
+    try {
+      const he_detail = await he_api(`/products/detail?id=${he_item.id}`);
+      const he_reviewed = he_detail.comments.some((he_c) =>
+        he_c.user_id === he_user.id && he_c.created_at >= he_queue.get(he_item.id));
+      if (!he_reviewed) he_pending.push(he_item);
+    } catch {
+      he_failed = true;
+    }
+  }
+  if (he_profileState.user !== he_user) return;
+  he_profileState.reviews = he_pending;
+  he_profileState.reviewError = he_failed;
+  document.querySelector('.he_profile_grid [href="#reviews"]').classList.toggle('he_has_orders', he_pending.length > 0);
+  if (location.hash === '#reviews') he_renderProfilePage();
 }
 
 function he_renderOrderTab(he_status) {
@@ -141,8 +198,48 @@ function he_renderAccountPage(he_page) {
   const he_user = he_profileState.user;
   if (he_page === 'favorites') return he_renderLocalProductList(he_storageKeys.favorites, '还没有收藏商品', 'favorites');
   if (he_page === 'history') return he_renderLocalProductList(he_storageKeys.history, '暂无浏览记录', 'history');
+  if (he_page === 'tools') return `<div class="he_record_box">
+    <a href="./portal.html">项目导航 ›</a><a href="./index.html#place">设置自提地点 ›</a>
+    <a href="./list.html">全部商品 ›</a><a href="./video.html">探店推荐 ›</a>
+    <a href="./ai.html">问小团 ›</a><a href="#settings">个人资料 ›</a>
+    <a href="#completed">已完成订单 ›</a><a href="#cancelled">已取消订单 ›</a>
+    <button type="button" class="he_secondary_btn he_survey_reset">重新评价服务入口</button>
+  </div>`;
   if (!he_user) return he_renderEmptyState('登录后查看' + he_pageTitles[he_page], '去登录', he_loginUrl());
   switch (he_page) {
+    case 'surprise': {
+      const he_drinks = he_profileState.products.filter((he_p) => /茶饮|咖啡/.test(he_p.category_name));
+      return `<div class="he_record_box"><h3>任选一款校园饮品</h3><p>点击查看商品，按页面标价购买。</p>
+        ${he_drinks.map((he_product) => `<a href="./detail.html?id=${he_product.id}">${he_escapeHtml(he_product.title)} · ¥${he_formatYuan(he_product.price)} ›</a>`).join('')}
+        <a href="./list.html">更多商品 ›</a></div>`;
+    }
+    case 'hotel':
+      return `<div class="he_record_box"><h3>入住与延迟退房</h3>
+        <p>在住宿订单中确认店铺和房型，是否能延迟退房以酒店答复为准。</p>
+        <a href="#orders">查看我的订单 ›</a><a href="./list.html?kw=酒店">查找酒店 ›</a>
+        <a href="./ai.html?persona=support">咨询校园客服 ›</a></div>`;
+    case 'coins':
+      return `<div class="he_record_box"><h3>校园模拟美团币</h3>
+        <p>已累计 ${he_profileState.orders.filter((he_o) => he_o.status === 'completed').length} 枚</p>
+        <p>每笔已完成订单对应 1 枚展示币，仅用于学习演示，不可抵现。</p>
+        <a href="#completed">查看累计记录 ›</a></div>`;
+    case 'reviews': {
+      const he_items = he_profileState.reviews;
+      if (!he_items) return '正在核对商品评价…';
+      const he_feedback = he_profileState.reviewError ? '<p>部分评价加载失败，请刷新重试。</p>' : '';
+      return `<div class="he_record_box">${he_feedback}
+        ${he_items.map((he_p) => `<a class="he_review_target" href="./detail.html?id=${he_p.id}#review">
+          <img src="${he_imgSrc(he_p.image)}" alt="">${he_escapeHtml(he_p.title)}　去评价 ›</a>`).join('')
+          || '<p>暂无待评价商品</p>'}<a href="#completed">查看已完成订单 ›</a></div>`;
+    }
+    case 'aftersale':
+      return `<div class="he_record_box"><h3>售后服务</h3><p>请先在订单中核对单号，咨询退款或商品问题。</p>
+        <a class="he_primary_btn" href="./ai.html?persona=support">联系校园客服</a>
+        <a href="#cancelled">已取消订单 ›</a></div>` + he_orderCards(he_billedOrders());
+    case 'invoice':
+      return `<div class="he_record_box"><h3>开票订单清单</h3>
+        <p>请向对应商家提供订单号和开票资料。本演示仅展示已支付或已完成的订单，不能开具正式发票。</p>
+        <a href="#wallet">核对账单 ›</a></div>` + he_orderCards(he_billedOrders());
     case 'settings':
       return `<div class="he_record_box">
         <h3>${he_escapeHtml(he_user.nickname)}</h3>
@@ -167,7 +264,7 @@ function he_renderAccountPage(he_page) {
         <a href="./video.html?channel=drink">饮品精选 ›</a><a href="#paid">查看待使用订单 ›</a>
       </div>`;
     case 'wallet': {
-      const he_settled = he_profileState.orders.filter((he_o) => ['paid', 'completed'].includes(he_o.status));
+      const he_settled = he_billedOrders();
       const he_total = he_settled.reduce((he_sum, he_o) => he_sum + he_o.total_cents, 0);
       return `<div class="he_record_box">
         <p>累计消费</p><h2>¥${he_formatCents(he_total)}</h2>
@@ -235,9 +332,10 @@ async function he_loadProfile() {
       he_token ? he_loadProfileList('orders') : []
     ]);
     if (he_token !== he_getToken()) return he_loadProfile();
-    Object.assign(he_profileState, { products: he_products, user: he_user, orders: he_orders, ready: true, error: '' });
+    Object.assign(he_profileState, { products: he_products, user: he_user, orders: he_orders, reviews: null, ready: true, error: '' });
     if (he_user) he_setAuth(he_token, he_user);
     he_renderDashboard();
+    he_loadReviewQueue();
   } catch (he_err) {
     if (he_err.he_status === 401 && he_token) return he_loadProfile();
     he_profileState.error = he_err.message;
@@ -246,9 +344,32 @@ async function he_loadProfile() {
 }
 
 function he_initProfile() {
+  const he_hero = document.querySelector('.he_user_hero');
+  const he_syncHeader = () => he_hero.classList.toggle('he_compact', window.scrollY > 68);
+  window.addEventListener('scroll', he_syncHeader, { passive: true });
+  he_syncHeader();
+  const he_tools = {
+    charity: ['我的公益记录', '志愿活动与服务时长'],
+    join: ['入驻美团 · 申请草稿', '店铺名称、经营品类'],
+    merchant: ['添加商户 · 本地商户簿', '商户名称与地址'],
+    jobs: ['工作兼职 · 求职备忘', '岗位与面试安排', true],
+    carbon: ['我的碳账户 · 低碳记录', '记录步行、自备餐具等低碳行动']
+  };
   he_renderBottomNav('profile');
   he_bindQuickAdd(document.querySelector('.he_feed_grid'));
   document.querySelector('.he_profile_shell').addEventListener('click', (he_event) => {
+    const he_tool = he_event.target.closest('[data-tool]')?.dataset.tool;
+    if (he_tool && Object.hasOwn(he_tools, he_tool)) return he_openNotebook(he_tool, ...he_tools[he_tool]);
+    const he_score = he_event.target.closest('[data-score]')?.dataset.score;
+    if (he_score || he_event.target.closest('.he_survey_close')) {
+      localStorage.setItem(he_surveyKey(), he_score || 'closed');
+      he_renderSurvey();
+    }
+    if (he_event.target.closest('.he_survey_reset')) {
+      localStorage.removeItem(he_surveyKey());
+      he_renderSurvey();
+      location.hash = 'survey';
+    }
     const he_claim = he_event.target.closest('.he_profile_coupon_btn');
     if (he_claim) return he_claimCoupon(he_claim);
     if (he_event.target.closest('.he_logout_btn')) {
@@ -269,9 +390,10 @@ function he_initProfile() {
       he_toast('已清空浏览记录');
     }
   });
-  window.addEventListener('hashchange', () => {
+  window.addEventListener('hashchange', (he_event) => {
     he_renderProfilePage();
-    window.scrollTo(0, 0);
+    if (he_event.newURL.endsWith('#survey')) document.querySelector('.he_survey').scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, 0);
   });
   window.addEventListener('pageshow', (he_event) => {
     if (he_event.persisted) he_loadProfile();

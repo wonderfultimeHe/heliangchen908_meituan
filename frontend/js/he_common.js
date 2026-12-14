@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6
  */
 
 const he_storageKeys = {
@@ -178,9 +178,46 @@ function he_renderBottomNav(he_activeKey) {
     const he_icon = he_homeActive ? 'he_down.svg' : he_tab.img;
     const he_graphic = `<span class="${he_wrap}"><img src="${he_imgSrc(he_icon)}" alt=""></span>`;
     const he_badge = he_tab.key === 'cart' ? '<span class="he_cart_badge" hidden></span>' : '';
-    return `<a class="he_bottom_link${he_isActive ? ' he_bottom_active' : ''}" href="${he_tab.href}"${he_isActive ? ' aria-current="page"' : ''}>${he_graphic}${he_badge}<span>${he_tab.label}</span></a>`;
+    return `<a class="he_bottom_link${he_isActive ? ' he_bottom_active' : ''}" href="${he_tab.href}"${he_isActive ? ' aria-current="page"' : ''}>${he_graphic}${he_badge}<span>${he_homeActive ? '推荐' : he_tab.label}</span></a>`;
   }).join('');
   if (he_activeKey !== 'cart') he_refreshCartBadge();
+}
+
+// 未接入第三方交易的服务仅保存本机备忘，不收集证件或支付信息。
+function he_openNotebook(he_key, he_title, he_hint, he_dated = false) {
+  const he_storage = `he_mt_notes_${he_getUser()?.id || 'guest'}_${he_key}`;
+  const he_notes = he_getStorageList(he_storage);
+  he_openModal(he_title, `<form class="he_note_form">
+      <p>仅保存在本机，不会发起预约、交易或申请。请勿填写个人敏感信息。</p>
+      <input class="he_input_field" maxlength="65" required name="memo" aria-label="备忘内容" placeholder="${he_escapeHtml(he_hint)}">
+      ${he_dated ? '<input class="he_input_field" type="datetime-local" name="when" aria-label="计划时间" required>' : ''}
+      <button class="he_primary_btn" type="submit">保存备忘</button>
+    </form><ul class="he_note_list" aria-live="polite"></ul>`);
+  const he_form = document.querySelector('.he_note_form');
+  const he_list = document.querySelector('.he_note_list');
+  function he_drawNotes() {
+    he_list.innerHTML = he_notes.map((he_note, he_index) =>
+      `<li><span>${he_escapeHtml(he_note)}</span><button type="button" data-note="${he_index}">删除</button></li>`).join('');
+  }
+  he_drawNotes();
+  he_form.addEventListener('submit', (he_event) => {
+    he_event.preventDefault();
+    const he_data = new FormData(he_form);
+    const he_memo = he_data.get('memo').trim();
+    if (!he_memo) return he_toast('请填写备忘内容');
+    const he_when = he_data.get('when');
+    he_notes.unshift((he_when ? he_when.replace('T', ' ') + '　' : '') + he_memo);
+    he_saveStorageList(he_storage, he_notes);
+    he_form.reset();
+    he_drawNotes();
+  });
+  he_list.addEventListener('click', (he_event) => {
+    const he_button = he_event.target.closest('[data-note]');
+    if (!he_button) return;
+    he_notes.splice(Number(he_button.dataset.note), 1);
+    he_saveStorageList(he_storage, he_notes);
+    he_drawNotes();
+  });
 }
 
 function he_showCartCount(he_items) {
@@ -201,11 +238,12 @@ async function he_refreshCartBadge() {
   }
 }
 
-function he_productGridHtml(he_products) {
+function he_productGridHtml(he_products, he_showCategory = false) {
   return he_products.map((he_p) => `
     <article class="he_prod_card">
       <a class="he_prod_link" href="./detail.html?id=${he_p.id}">
         <img class="he_prod_cover" loading="lazy" src="${he_imgSrc(he_p.image)}" alt="">
+        ${he_showCategory ? `<span class="he_product_ribbon">${he_escapeHtml(he_p.category_name)}</span>` : ''}
         <div class="he_prod_body">
           <h3 class="he_prod_title">${he_escapeHtml(he_p.title)}</h3>
           <div class="he_prod_shop">${he_escapeHtml(he_p.shop)}</div>

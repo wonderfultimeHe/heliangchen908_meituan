@@ -1,4 +1,4 @@
-<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6 -->
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6 -->
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -27,16 +27,16 @@
       </header>
 
       <section class="he_vip_card" aria-label="校园会员与神券">
-        <a class="he_vip_corner" href="#member">会员中心 ›<small>查看校园权益</small></a>
+        <a class="he_vip_corner" href="#member">会员中心 ›<small>查看会员权益</small></a>
         <div class="he_vip_title">
           <img src="/images/he_member.svg" alt="">黄金会员
           <span class="he_vip_stars" aria-hidden="true">★★<span>★★★</span></span>
         </div>
         <p class="he_vip_caption">软件园校区专享</p>
         <div class="he_vip_benefits">
-          <a href="./video.html?channel=drink"><img src="/images/he_bubbletea.svg" alt="">饮品精选 ›</a>
+          <a href="#surprise"><img src="/images/he_bubbletea.svg" alt="">惊喜多选1 ›</a>
           <a href="#coupon"><img src="/images/he_coin_color.svg" alt="">会员神券包 ›</a>
-          <a href="#paid"><img src="/images/he_clock_color.svg" alt="">待使用 ›</a>
+          <a href="#hotel"><img src="/images/he_clock_color.svg" alt="">延迟退房 ›</a>
         </div>
         <div class="he_vip_strip">
           <div class="he_vip_picks"></div>
@@ -49,16 +49,16 @@
         <a data-tab="favorites" href="#favorites"><img src="/images/he_star.svg" alt="">收藏</a>
         <a data-tab="history" href="#history"><img src="/images/he_history.svg" alt="">浏览记录</a>
         <a href="#coupon"><img src="/images/he_wallet.svg" alt="">红包卡券</a>
-        <a href="#wallet"><img src="/images/he_refund.svg" alt="">校园账单</a>
+        <a href="#coins"><img src="/images/he_coin.svg" alt="">美团币</a>
       </nav>
 
       <section class="he_profile_block">
         <h2>订单</h2>
         <div class="he_profile_grid">
           <a data-tab="orders" href="#orders"><img src="/images/he_orders.svg" alt="">全部订单</a>
-          <a href="#paid"><img src="/images/he_clock.svg" alt="">待使用</a>
-          <a href="#completed"><img src="/images/he_chat.svg" alt="">已完成</a>
-          <a href="#cancelled"><img src="/images/he_refund.svg" alt="">取消/售后</a>
+          <a href="#paid"><img src="/images/he_clock.svg" alt="">待收货/使用</a>
+          <a href="#reviews"><img src="/images/he_chat.svg" alt="">待评价</a>
+          <a href="#aftersale"><img src="/images/he_refund.svg" alt="">退款售后</a>
         </div>
       </section>
 
@@ -66,22 +66,29 @@
         <h2>钱包<a href="#wallet">进入钱包 ›</a></h2>
         <div class="he_profile_grid he_wallet_grid">
           <a href="#wallet"><strong>***</strong>累计消费<small>查看明细</small></a>
-          <a href="#pending"><strong class="he_pending_total">—</strong>待支付<small>订单数</small></a>
-          <a href="#paid"><strong class="he_paid_total">—</strong>待使用<small>订单数</small></a>
-          <a href="#coupon"><strong class="he_coupon_total">—</strong>已领神券<small>去查看</small></a>
+          <a href="#settings"><strong class="he_account_status">—</strong>个人资料<small>查看账号</small></a>
+          <a href="#pending"><strong class="he_pending_total">—</strong>待支付<small>待付订单</small></a>
+          <a href="#wallet"><strong class="he_last_bill">—</strong>我的账单<small>最近支付</small></a>
         </div>
       </section>
 
       <nav class="he_profile_block he_profile_grid he_tool_grid" aria-label="校园工具">
-        <a href="#wallet"><img src="/images/he_receipt.svg" alt="">消费明细</a>
-        <a href="./ai.html"><img src="/images/he_chat.svg" alt="">问小团</a>
-        <a href="./video.html"><img src="/images/he_heart.svg" alt="">探店推荐</a>
-        <a href="./ai.html?persona=support"><img src="/images/he_support.svg" alt="">校园客服</a>
-        <a href="./list.html"><img src="/images/he_store.svg" alt="">全部商家</a>
-        <a href="#settings"><img src="/images/he_person.svg" alt="">个人资料</a>
-        <a href="./index.html#place"><img src="/images/he_pin.svg" alt="">自提地点</a>
-        <a href="./portal.html"><img src="/images/he_grid.svg" alt="">更多工具</a>
+        <a href="#invoice"><img src="/images/he_receipt.svg" alt="">开发票</a>
+        <a href="#reviews"><img src="/images/he_chat.svg" alt="">小美评审团</a>
+        <button type="button" data-tool="charity"><img src="/images/he_heart.svg" alt="">我的公益</button>
+        <button type="button" data-tool="join"><img src="/images/he_handshake.svg" alt="">入驻美团</button>
+        <button type="button" data-tool="merchant"><img src="/images/he_store.svg" alt="">添加商户</button>
+        <button type="button" data-tool="jobs"><img src="/images/he_person.svg" alt="">工作兼职</button>
+        <button type="button" data-tool="carbon"><img src="/images/he_leaf.svg" alt="">我的碳账户</button>
+        <a href="#tools"><img src="/images/he_grid.svg" alt="">更多工具</a>
       </nav>
+
+      <section class="he_profile_block he_survey" aria-label="服务入口体验">
+        <button class="he_survey_close" type="button" aria-label="关闭问卷">×</button>
+        <h2>您觉得在本页面查找想要的服务入口容易吗？</h2>
+        <div class="he_survey_scores"></div>
+        <p class="he_survey_result" role="status"></p>
+      </section>
 
       <section class="he_feed_grid" aria-label="人气推荐"></section>
     </main>

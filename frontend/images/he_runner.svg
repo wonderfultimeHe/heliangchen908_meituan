@@ -1,0 +1,5 @@
+<!-- 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs><linearGradient id="he_glow" x2="0.4" y2="1"><stop stop-color="#fff538"/><stop offset="1" stop-color="#ffac09"/></linearGradient></defs>
+  <circle cx="32" cy="32" r="30" fill="url(#he_glow)"/><g fill="#fff"><circle cx="36" cy="14" r="5"/><path d="m15 24 14-4 8 1 7 4 12-12-11 18-7-2-3 6 8 1-21 24 9-18H18l10-16-11 4ZM4 53l13-17 6 5Z"/></g>
+</svg>

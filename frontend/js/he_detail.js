@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-14 | 大模型：GPT-6
  */
 
 const he_detailState = {
@@ -196,6 +196,9 @@ async function he_loadDetail() {
     const he_data = await he_api(`/products/detail?id=${encodeURIComponent(he_rawId)}`);
     he_recordHistory(he_parsedId);
     he_renderDetail(he_data);
+    if (location.hash === '#review') {
+      he_main.querySelector('.he_comment_form')?.scrollIntoView({ block: 'center' });
+    }
   } catch (he_err) {
     if (he_actionBar) he_actionBar.hidden = true;
     if (he_main) {
