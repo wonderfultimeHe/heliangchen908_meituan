@@ -1,5 +1,5 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-13 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-15 | 大模型：GPT-6
  */
 
 const he_aiState = {
@@ -71,6 +71,10 @@ function he_renderProviderAndModels() {
   if (he_pill) {
     const he_live = Boolean(he_activeProv?.configured);
     he_pill.textContent = he_live ? `${he_activeProv.name} · 云端实时` : '本地库降级模式';
+    if (he_aiState.config.economy && he_live) {
+      he_pill.textContent = `默认本地推荐 · 全站每日最多 ${he_aiState.config.dailyLimit} 次云端对话`;
+      document.querySelector('.he_once_cloud').hidden = false;
+    }
     he_pill.classList.toggle('he_key_pill_live', he_live);
   }
 }
@@ -299,12 +303,20 @@ async function he_sendMessage(he_textRaw) {
       model: he_aiState.model,
       stream: true
     };
+    const he_once = document.querySelector('.he_once_cloud');
+    const he_headers = { 'Content-Type': 'application/json' };
+    if (he_aiState.config?.economy && he_once.getAttribute('aria-pressed') === 'true') {
+      he_once.setAttribute('aria-pressed', 'false');
+      he_once.textContent = '单次云端';
+      he_payload.cloud = true;
+      he_headers.Authorization = 'Bearer ' + he_getToken();
+    }
     console.log('[he_llm_req] POST /api/ai/chat:', he_payload);
 
     const he_resp = await fetch('/api/ai/chat', {
       method: 'POST',
       signal: he_aiState.abortController.signal,
-      headers: { 'Content-Type': 'application/json' },
+        headers: he_headers,
       body: JSON.stringify(he_payload)
     });
 
@@ -481,6 +493,15 @@ async function he_initAi() {
     document.querySelectorAll('.he_ai_panel').forEach((he_p) => {
       he_p.classList.toggle('he_ai_panel_active', he_p.dataset.panel === he_aiState.mode);
     });
+  });
+
+  document.querySelector('.he_once_cloud')?.addEventListener('click', (he_ev) => {
+    if (!he_getToken()) return he_toast('请先登录，再选择单次云端');
+    const he_once = he_ev.currentTarget;
+    const he_enabled = he_once.getAttribute('aria-pressed') !== 'true';
+    he_once.setAttribute('aria-pressed', String(he_enabled));
+    he_once.textContent = he_enabled ? '下条云端 ✓' : '单次云端';
+    if (he_enabled) he_toast('仅下一条发往硅基流动，限 300 字，请勿提供隐私信息');
   });
 
   document.querySelector('.he_persona_row')?.addEventListener('click', (he_ev) => {

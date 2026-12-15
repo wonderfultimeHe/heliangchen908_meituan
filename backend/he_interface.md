@@ -1418,3 +1418,32 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
 ```json
 {"code":409,"msg":"金额已变化，请刷新后重新确认","data":null}
 ```
+
+---
+
+## 2026-12-15 08:34（北京时间）　云存储与单次云端请求
+
+原有参数和字段继续保留，下列成功响应仅摘录关键字段。
+
+- `GET /api/health`，公开，无参数。返回存储模式。云端没有本地文件路径。
+
+```json
+{"code":0,"msg":"ok","data":{"status":"running","storage":"upstash-encrypted","dbPath":null}}
+```
+
+- `GET /api/ai/config`，公开，无参数。Render 返回限额与模型配置状态，配置状态不能证明云端请求已成功。
+
+```json
+{"code":0,"msg":"ok","data":{"economy":true,"dailyLimit":5,"defaultProvider":"siliconflow","defaultModel":"Qwen/Qwen2.5-7B-Instruct","providers":[{"id":"siliconflow","configured":true}]}}
+```
+
+- `POST /api/ai/chat`，Render 默认本地推荐。设置 `cloud:true` 时须携带登录 Bearer Token，单次限 300 字，支持原有 SSE 参数，服务端固定模型并忽略客户端自选型号。未登录 401，过长 400，未启用 503，当天全站额度用完 429。请求及错误返回示例如下。
+
+```json
+{"message":"推荐一款茶饮","cloud":true,"persist":false,"stream":false}
+```
+```json
+{"code":429,"msg":"今日云端额度已用完，请使用本地推荐","data":null}
+```
+
+- 省额模式下 `POST /api/ai/documents`、`POST /api/ai/rag` 与 `POST /api/ai/review` 保留原来的鉴权、请求和响应格式，使用本地处理。所有写入接口遇到云端版本冲突返回 409，云存储无法确认返回 503。

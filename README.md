@@ -206,3 +206,25 @@ Remove-Item Env:PORT
 ```
 
 完整接口契约见 [backend/he_interface.md](backend/he_interface.md)。
+
+---
+
+## Render 免费实例与加密 SQLite 快照
+
+线上仍由 sql.js 执行 SQL。单实例运行，Redis 只保存最新加密快照和按北京时间分日的对话计数。部署前核对旧实例上的临时数据，首次启用时空的 Redis 会从仓库的建库 SQL 初始化，无法找回 Render 原实例的订单。不要把本地真实数据库随源码发布。
+
+在 Render 服务的 Environment 中设置以下变量，保留已有端口、登录签名和管理员配置。
+
+| 变量 | 填写方式 |
+| --- | --- |
+| `UPSTASH_REDIS_REST_URL` | Upstash 的 Connect → REST HTTPS 地址 |
+| `UPSTASH_REDIS_REST_TOKEN` | 同一区域的读写 Token |
+| `HE_SNAPSHOT_SECRET` | 单独生成至少 32 位随机字符串并妥善备份，切勿随意轮换 |
+| `SILICONFLOW_API_KEY` | 可选，在限额版本上线后添加，仅供后台访问 |
+| `HE_AI_DAILY_LIMIT` | 可选，默认 5，0 关闭，最大 50 |
+
+三个存储配置需同时设置。后端压缩后用 AES-256-GCM 加密，等待 Redis 核对版本并写入成功后才确认事务。连接失败或密钥不匹配时停止写入。遇到请求超时，先核对订单再决定是否重试。快照没有主动过期时间，关闭 Redis 的 Eviction。该方案用于课程小型库，不支持分布式读一致性或历史备份。原始文件上限 32 MiB，编码后上限 900 万字符。未设置云存储时继续使用本地文件。
+
+在 `/api/health` 检查 `storage`，云端模式返回 `upstash-encrypted`。可在测试账号下修改昵称，手动重启服务后再次登录核对。Redis 的 Data Browser 应出现 `he:campus:sqlite:v1`，请勿编辑或删除。
+
+Render 上小团默认本地回答，登录后点“单次云端”只发下一条给硅基流动。固定使用 Qwen/Qwen2.5-7B-Instruct，一次最多 300 字，输出上限 160 tokens。请求发出前扣次数，失败也计数。知识库、评价和历史压缩保留本地处理。请勿在演示会话里填写个人隐私。用 `node backend/he_verify_cloud.js` 运行独立模拟测试，不需要真实密钥。

@@ -1,7 +1,17 @@
 /**
- * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-12 | 大模型：GPT-6
+ * 姓名：何良辰 | 学号：24001010908 | 时间：2026-12-15 | 大模型：GPT-6
  */
 const { he_query } = require('../config/he_db');
+const { he_economy, he_cloud, he_reserveChat, he_limit } = require('../config/he_cloud');
+const he_budgetModel = 'Qwen/Qwen2.5-7B-Instruct';
+
+// 公开演示环境只允许用户明确选择的单次聊天访问云端。
+function he_serviceFor(he_provider, he_model, he_requested = false) {
+  if (!he_economy) return he_resolveLlmService(he_provider, he_model);
+  const he_service = he_resolveLlmService('siliconflow', he_budgetModel);
+  if (!he_requested || !he_cloud || !he_limit) return { ...he_service, key: '', configured: false };
+  return he_service;
+}
 const { he_sendSuccess, he_sendError } = require('../utils/he_response');
 const { he_check, he_text, he_choice } = require('../utils/he_validation');
 const {
@@ -181,6 +191,15 @@ async function he_streamTextChunks(he_writeSse, he_text) {
 }
 
 function he_getAiConfig(he_req, he_res) {
+  if (he_economy) {
+    const he_service = he_serviceFor('siliconflow', he_budgetModel, true);
+    return he_sendSuccess(he_res, {
+      economy: true, dailyLimit: he_cloud ? he_limit : 0,
+      defaultProvider: he_service.provider, defaultModel: he_budgetModel,
+      providers: [{ id: he_service.provider, name: he_service.name, defaultModel: he_budgetModel, configured: he_service.configured }],
+      models: he_getModels('siliconflow').filter((he_model) => he_model.id === he_budgetModel)
+    });
+  }
   const he_providers = he_getProviders();
   const he_models = he_getModels();
   const he_defaultProvider = he_providers.find((he_p) => he_p.configured)?.id || 'siliconflow';
@@ -222,7 +241,7 @@ async function he_postChat(he_req, he_res) {
   const he_persona = he_choice(he_body.persona || 'assistant', ['assistant', 'support'], 'persona');
   const he_provider = he_choice(he_body.provider || 'siliconflow', ['siliconflow', 'qiniu'], 'provider');
   const he_wantStream = he_body.stream === true;
-  const he_service = he_resolveLlmService(he_provider, he_body.model || '');
+  const he_service = he_serviceFor(he_provider, he_body.model || '', he_body.cloud === true);
 
   let he_userMessage = '';
   let he_historyMsgs = [];
@@ -245,6 +264,11 @@ async function he_postChat(he_req, he_res) {
     he_check(he_userMessage.length <= 4000, '提问内容不能超过 4000 字符');
   }
 
+  if (he_economy && he_body.cloud === true) {
+    he_check(he_userMessage.length <= 300, '单次云端提问最多 300 字');
+    if (!he_service.configured) return he_sendError(he_res, '云端未启用，请使用本地推荐', 503, 503);
+    if (!(await he_reserveChat())) return he_sendError(he_res, '今日云端额度已用完，请使用本地推荐', 429, 429);
+  }
   if (he_body.sessionId !== undefined && he_body.sessionId !== null && he_body.sessionId !== '') {
     he_session = await he_getSession(he_body.sessionId);
     if (!he_historyMsgs.length) {
@@ -261,10 +285,12 @@ async function he_postChat(he_req, he_res) {
   }
 
   const { all: he_catalog, matched: he_matched } = await he_matchCampusProducts(he_userMessage);
-  const he_systemPrompt = he_buildSystemPrompt(he_persona, he_catalog, he_session?.summary || '');
+  const he_systemPrompt = he_economy
+    ? he_buildSystemPrompt(he_persona, he_matched.slice(0, 3), '').slice(0, 750) + '\n用中文在 80 字内回答。'
+    : he_buildSystemPrompt(he_persona, he_catalog, he_session?.summary || '');
   const he_llmMessages = [
     { role: 'system', content: he_systemPrompt },
-    ...he_historyMsgs.slice(-8),
+    ...(he_economy ? [] : he_historyMsgs.slice(-8)),
     { role: 'user', content: he_userMessage }
   ];
 
@@ -310,7 +336,7 @@ async function he_postChat(he_req, he_res) {
           he_llmMessages,
           he_service,
           he_abort.signal,
-          { temperature: he_persona === 'support' ? 0.25 : 0.65 },
+          { temperature: he_persona === 'support' ? 0.25 : 0.65, maxTokens: he_economy ? 160 : 768 },
           (he_delta) => he_write({ type: 'delta', text: he_delta })
         );
         he_replyText = he_resStream.content;
@@ -331,7 +357,7 @@ async function he_postChat(he_req, he_res) {
           provider: he_service.provider,
           model: he_actualModel
         });
-        he_comp = await he_compressSessionIfNeeded(he_session.id, he_service.configured ? he_service : null, he_abort.signal);
+        he_comp = await he_compressSessionIfNeeded(he_session.id, !he_economy && he_service.configured ? he_service : null, he_abort.signal);
       }
 
       const he_cost = he_estimateCost(he_actualModel, he_usage);
@@ -371,6 +397,7 @@ async function he_postChat(he_req, he_res) {
 
     if (he_service.configured) {
       const he_chatResult = await he_sendChat(he_llmMessages, he_service, he_abort.signal, {
+        maxTokens: he_economy ? 160 : 768,
         temperature: he_persona === 'support' ? 0.25 : 0.65
       });
       he_replyText = he_chatResult.content;
@@ -390,7 +417,7 @@ async function he_postChat(he_req, he_res) {
         provider: he_service.provider,
         model: he_actualModel
       });
-      he_comp = await he_compressSessionIfNeeded(he_session.id, he_service.configured ? he_service : null, he_abort.signal);
+      he_comp = await he_compressSessionIfNeeded(he_session.id, !he_economy && he_service.configured ? he_service : null, he_abort.signal);
     }
 
     const he_cost = he_estimateCost(he_actualModel, he_usage);
@@ -429,7 +456,7 @@ async function he_postDocument(he_req, he_res) {
   const { name: he_name, content: he_content, provider: he_provider } = he_req.body || {};
   let he_service = null;
   try {
-    he_service = he_resolveLlmService(he_provider || 'siliconflow');
+    he_service = he_serviceFor(he_provider || 'siliconflow', '');
     if (!he_service.configured) he_service = null;
   } catch {
     he_service = null;
@@ -448,7 +475,7 @@ async function he_postRag(he_req, he_res) {
   he_check(he_question.length <= 2000, '问题长度不能超过 2000 字符');
   const he_provider = he_choice(he_body.provider || 'siliconflow', ['siliconflow', 'qiniu'], 'provider');
   const he_wantStream = he_body.stream === true;
-  const he_service = he_resolveLlmService(he_provider, he_body.model || '');
+  const he_service = he_serviceFor(he_provider, he_body.model || '');
   const he_abort = he_bindAbort(he_res);
 
   const he_sources = await he_rankDocuments(he_question, he_service.configured ? he_service : null, he_abort.signal, 3);
@@ -567,7 +594,7 @@ async function he_postReview(he_req, he_res) {
   const he_input = he_text(he_body.text, 'text');
   he_check(he_input.length <= 2000, '评论文本不能超过 2000 字符');
   const he_provider = he_choice(he_body.provider || 'siliconflow', ['siliconflow', 'qiniu'], 'provider');
-  const he_service = he_resolveLlmService(he_provider, he_body.model || '');
+  const he_service = he_serviceFor(he_provider, he_body.model || '');
   const he_abort = he_bindAbort(he_res);
 
   console.log('[he_llm_req] /api/ai/review', { provider: he_service.provider, model: he_service.model, configured: he_service.configured, inputText: he_input });
