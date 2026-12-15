@@ -1425,10 +1425,10 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
 
 原有参数和字段继续保留，下列成功响应仅摘录关键字段。
 
-- `GET /api/health`，公开，无参数。返回存储模式。云端没有本地文件路径。
+- `GET /api/health`，公开，无参数。返回存储模式和服务启动时间 `startedAt`（UTC），可用于核对重新部署。云端没有本地文件路径。
 
 ```json
-{"code":0,"msg":"ok","data":{"status":"running","storage":"upstash-encrypted","dbPath":null}}
+{"code":0,"msg":"ok","data":{"status":"running","storage":"upstash-encrypted","dbPath":null,"startedAt":"2026-12-15T03:00:00.000Z"}}
 ```
 
 - `GET /api/ai/config`，公开，无参数。Render 返回限额与模型配置状态，配置状态不能证明云端请求已成功。

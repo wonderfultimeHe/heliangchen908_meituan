@@ -4,6 +4,7 @@
 const { he_config } = require('../config/he_env');
 const { he_getDbStatus } = require('../config/he_db');
 const { he_sendSuccess, he_sendError } = require('../utils/he_response');
+const he_startedAt = new Date().toISOString();
 
 async function he_getHealth(req, res) {
   try {
@@ -21,6 +22,7 @@ async function he_getHealth(req, res) {
         sqliteVersion: he_dbInfo.sqliteVersion,
         dbPath: he_dbInfo.dbPath,
         storage: he_dbInfo.storage,
+        startedAt: he_startedAt,
         timestamp: new Date().toISOString()
       },
       'ok'
