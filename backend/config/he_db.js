@@ -6,6 +6,7 @@ const he_path = require('node:path');
 const { randomUUID: he_randomUUID } = require('node:crypto');
 const he_initSqlJs = require('sql.js');
 const { he_config } = require('./he_env');
+const { he_saveLocalImage, he_removeLocalImage } = require('../utils/he_productImage');
 
 const he_dbPath = he_path.resolve(__dirname, '..', he_config.dbPath);
 const he_schemaPath = he_path.join(__dirname, '..', 'data', 'he_schema.sql');
@@ -27,15 +28,17 @@ function he_getSqlModule() {
 }
 
 // 临时文件与目标库位于同一目录，完整写入后才替换上一次成功保存的数据库。
-async function he_saveDatabase(he_db) {
+async function he_saveDatabase(he_db, he_images = {}) {
   const he_bytes = he_db.export();
   he_db.run('PRAGMA foreign_keys = ON');
-  if (he_cloud) return he_publish(he_bytes);
+  if (he_cloud) return he_publish(he_bytes, he_images);
   const he_tempPath = `${he_dbPath}.${he_randomUUID()}.tmp`;
   he_fs.mkdirSync(he_path.dirname(he_dbPath), { recursive: true });
   try {
     he_fs.writeFileSync(he_tempPath, he_bytes, { flag: 'wx', mode: 0o600, flush: true });
+    if (he_images.photo) he_saveLocalImage(he_images.photo);
     he_fs.renameSync(he_tempPath, he_dbPath);
+    if (he_images.remove) he_removeLocalImage(he_images.remove);
   } finally {
     he_fs.rmSync(he_tempPath, { force: true });
   }
@@ -116,6 +119,7 @@ function he_transaction(he_work) {
 
 async function he_runTransaction(he_work) {
   const he_db = await he_openDatabase(await he_getSqlModule());
+  const he_images = {};
   let he_active = true;
   function he_guard() {
     if (!he_active) throw new Error('事务已结束');
@@ -123,6 +127,7 @@ async function he_runTransaction(he_work) {
   try {
     he_db.run('BEGIN IMMEDIATE');
     const he_result = he_work({
+      he_images,
       he_query(he_sql, he_params) {
         he_guard();
         return he_readRows(he_db, he_sql, he_params);
@@ -138,7 +143,7 @@ async function he_runTransaction(he_work) {
       throw new TypeError('事务回调必须同步执行');
     }
     he_db.run('COMMIT');
-    await he_saveDatabase(he_db);
+    await he_saveDatabase(he_db, he_images);
     return he_result;
   } catch (he_error) {
     // 丢弃未成功落盘的内存状态，下次操作从最后一次成功的快照重新打开。

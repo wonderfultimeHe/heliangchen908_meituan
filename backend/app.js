@@ -6,6 +6,7 @@ const he_path = require('node:path');
 const he_cors = require('cors');
 const { he_config } = require('./config/he_env');
 const { he_initializeDatabase } = require('./config/he_db');
+const { he_cloud, he_readImage } = require('./config/he_cloud');
 const he_healthRoutes = require('./routes/he_healthRoutes');
 const he_userRoutes = require('./routes/he_userRoutes');
 const he_storeRoutes = require('./routes/he_storeRoutes');
@@ -17,6 +18,15 @@ const he_app = he_express();
 
 he_app.use(he_cors());
 he_app.use(he_express.json({ limit: '1mb' }));
+// 上传图片与内置图片共用 /images/ 路径，文件名按内容生成。
+if (he_cloud) {
+  he_app.get(/^\/images\/(he_upload_[a-f0-9]{64}\.jpg)$/, async (he_req, he_res) => {
+    const he_bytes = await he_readImage(he_req.params[0]);
+    if (!he_bytes) return he_sendError(he_res, '图片不存在', 404, 404);
+    he_res.set('Cache-Control', 'public, max-age=86400, immutable')
+      .set('X-Content-Type-Options', 'nosniff').type('image/jpeg').send(he_bytes);
+  });
+}
 // 旧首页书签保留查询参数，统一进入商城。
 he_app.get(['/home.html', '/html/home.html'], (he_req, he_res) => {
   const he_query = he_req.originalUrl.indexOf('?');
@@ -35,6 +45,7 @@ he_app.use('/api', (he_req, he_res) => {
 });
 
 he_app.use((he_error, he_req, he_res, he_next) => {
+  if (he_error.type === 'entity.too.large') return he_sendError(he_res, '请求过大，请压缩图片后重试', 413, 413);
   if (he_error.he_status) {
     return he_sendError(he_res, he_error.message, he_error.he_status, he_error.he_status);
   }

@@ -1447,3 +1447,28 @@ HTTP 200 返回已持久化的用户资料，重复领取也返回 `coupon_claim
 ```
 
 - 省额模式下 `POST /api/ai/documents`、`POST /api/ai/rag` 与 `POST /api/ai/review` 保留原来的鉴权、请求和响应格式，使用本地处理。所有写入接口遇到云端版本冲突返回 409，云存储无法确认返回 503。
+
+## 2026-12-15 商品图片上传与替换
+
+管理员使用原有 Bearer 登录令牌提交 JSON。浏览器将原图转为 JPEG，最长边 960 像素，压缩后不超过 240 KB。后端解码、校验并重新编码，按图片内容生成 SHA-256 文件名。以下示例省略了 Base64 正文、部分哈希和无关响应字段。
+
+- `POST /api/admin/products` 新增商品，成功返回 HTTP 201。
+
+```json
+{"title":"青柠茶","shop":"校园茶铺","category_id":2,"price":9.9,"status":"active","imageData":"data:image/jpeg;base64,/9j/…"}
+```
+
+- `PUT /api/admin/products/:id` 更换图片，成功返回 HTTP 200。仅修改商品状态时不需要传图。也可传 `{"image":"tea.jpg"}` 切换到内置图片。
+
+```json
+{"imageData":"data:image/jpeg;base64,/9j/…"}
+```
+
+两项写入均返回保存后的商品对象，保留原来的 `image` 字段。无登录令牌返回 401，普通用户返回 403，文件无效返回 400，超过大小限制返回 413。
+
+```json
+{"code":0,"msg":"ok","data":{"id":13,"title":"青柠茶","image":"he_upload_ab12….jpg","status":"active"}}
+```
+
+- `GET /images/he_upload_<64位十六进制摘要>.jpg` 公开图片资源，返回 JPEG 字节，找不到时返回 404。
+- `DELETE /api/admin/products/:id` 保留原有删除响应，例如 `{"code":0,"msg":"ok","data":{"id":13}}`。删除或换图时检查旧图的商品引用数，最后一个引用移除后回收上传图。

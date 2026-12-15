@@ -222,11 +222,80 @@ function he_adminSelect(he_name, he_label, he_options, he_value, he_attrs = '') 
 }
 
 function he_adminImageField(he_key, he_title, he_images, he_value = 'rice.png') {
-  const he_choices = [...new Set([...he_images, he_value])].map((he_img) => [he_img, he_img]);
+  const he_choices = [...new Set([...he_images, he_value])].map((he_img) =>
+    [he_img, he_img.startsWith('he_upload_') ? '当前商品照片' : he_img]);
+  if (he_key === 'image') {
+    return `<div class="he_admin_image_field he_admin_photo he_admin_full">
+      <img class="he_admin_preview" src="${he_adminImage(he_value)}" alt="商品图片预览" width="86" height="86">
+      <div class="he_admin_photo_body">
+        <div class="he_admin_photo_tools">
+          ${he_adminSelect(he_key, he_title, he_choices, he_value, 'data-he-preview')}
+          <label class="he_admin_btn he_admin_pick">上传图片
+            <input type="file" accept="image/jpeg,image/png,image/webp" class="he_admin_file" aria-label="上传商品图片">
+          </label>
+        </div>
+        <span class="he_admin_photo_hint" role="status">可选内置图或上传 JPG、PNG、WebP，最大 12 MB</span>
+      </div>
+    </div>`;
+  }
   return `<div class="he_admin_image_field">
     ${he_adminSelect(he_key, he_title, he_choices, he_value, 'data-he-preview')}
     <img class="he_admin_preview" src="${he_adminImage(he_value)}" alt="本地图片预览" width="58" height="58">
   </div>`;
+}
+
+// 图片在保存商品时才随表单一起提交。取消弹窗不会产生上传文件。
+async function he_adminCompress(he_file) {
+  if (!['image/jpeg', 'image/png', 'image/webp'].includes(he_file.type)) throw new Error('请选择 JPG、PNG 或 WebP 图片');
+  if (he_file.size > 12 * 1024 * 1024) throw new Error('图片超过 12 MB，请选择较小的图片');
+  const he_image = new Image();
+  const he_url = URL.createObjectURL(he_file);
+  try {
+    he_image.src = he_url;
+    await he_image.decode().catch(() => { throw new Error('无法读取图片，请重新选择'); });
+    const he_canvas = document.createElement('canvas');
+    const he_ctx = he_canvas.getContext('2d');
+    const he_prefix = 'data:image/jpeg;base64,';
+    const he_maxEncoded = 240 * 1024 / 3 * 4;
+    for (const he_edge of [960, 768, 576, 384]) {
+      const he_scale = Math.min(1, he_edge / Math.max(he_image.naturalWidth, he_image.naturalHeight));
+      he_canvas.width = Math.max(1, Math.round(he_image.naturalWidth * he_scale));
+      he_canvas.height = Math.max(1, Math.round(he_image.naturalHeight * he_scale));
+      he_ctx.fillStyle = '#fff';
+      he_ctx.fillRect(0, 0, he_canvas.width, he_canvas.height);
+      he_ctx.drawImage(he_image, 0, 0, he_canvas.width, he_canvas.height);
+      const he_data = he_canvas.toDataURL('image/jpeg', 0.86);
+      if (he_data.startsWith(he_prefix) && he_data.length - he_prefix.length <= he_maxEncoded) return he_data;
+    }
+    throw new Error('图片压缩失败，请更换图片');
+  } finally {
+    URL.revokeObjectURL(he_url);
+  }
+}
+
+async function he_adminPickPhoto(he_input) {
+  const he_file = he_input.files[0];
+  if (!he_file || he_adminState.busy) return;
+  he_input.value = '';
+  const he_field = he_input.closest('.he_admin_photo');
+  const he_select = he_field.querySelector('select');
+  const he_hint = he_field.querySelector('.he_admin_photo_hint');
+  const he_submit = he_adminEl('.he_admin_submit');
+  he_submit.disabled = he_select.disabled = he_input.disabled = true;
+  he_hint.textContent = '正在压缩图片…';
+  he_adminEl('.he_admin_form_error').textContent = '';
+  try {
+    const he_data = await he_adminCompress(he_file);
+    he_select.querySelector('[value=""]')?.remove();
+    he_select.add(new Option('新上传的照片', '', false, true));
+    he_field.querySelector('img').src = he_data;
+    he_hint.textContent = he_file.name + ' · 保存后生效，切换选项可取消上传';
+  } catch (he_error) {
+    he_hint.textContent = he_error.message + '，当前图片未更改';
+  } finally {
+    he_select.disabled = he_input.disabled = false;
+    if (he_input.isConnected) he_submit.disabled = false;
+  }
 }
 
 async function he_adminOptions(he_entity) {
@@ -255,14 +324,14 @@ async function he_adminEditorFields(he_entity, he_row) {
     return [
       he_adminInput('title', '商品名称', he_value.title, 'required'),
       he_adminInput('shop', '店铺名', he_value.shop, 'required'),
+      he_adminImageField('image', '商品图片', he_adminImages, he_value.image),
       he_adminSelect('category_id', '分类', he_cats.map((he_cat) => [he_cat.id, he_cat.name]), he_value.category_id),
-      he_adminImageField('image', '本地商品图片', he_adminImages, he_value.image),
+      he_adminSelect('status', '商品状态', [['active', '上架'], ['inactive', '下架']], he_value.status),
       he_adminInput('price', '现价（元）', he_value.price, he_moneyAttrs),
       he_adminInput('original_price', '原价（元）', he_value.original_price, he_moneyAttrs),
       he_adminInput('address', '地址', he_value.address),
       he_adminInput('tags', '标签（逗号分隔）', he_value.tags?.join('，')),
-      he_adminArea('description', '商品描述', he_value.description),
-      he_adminSelect('status', '商品状态', [['active', '上架'], ['inactive', '下架']], he_value.status)
+      he_adminArea('description', '商品描述', he_value.description)
     ].join('');
   }
   if (he_entity === 'categories') return [
@@ -303,6 +372,10 @@ async function he_adminEditorFields(he_entity, he_row) {
 function he_adminPayload(he_entity, he_edit) {
   const he_values = Object.fromEntries(new FormData(he_adminForm));
   if (he_entity === 'products') {
+    if (he_values.image === '') {
+      he_values.imageData = he_adminForm.querySelector('.he_admin_preview').src;
+      delete he_values.image;
+    }
     he_values.price = Number(he_values.price);
     he_values.original_price = Number(he_values.original_price);
     if (![he_values.price, he_values.original_price].every((he_price) => Number.isSafeInteger(Math.round(he_price * 100)))) {
@@ -374,7 +447,7 @@ async function he_adminOpen(he_entity, he_row, he_delete = false) {
 
 he_adminForm.addEventListener('submit', async (he_event) => {
   he_event.preventDefault();
-  if (he_adminState.busy) return;
+  if (he_adminState.busy || he_adminEl('.he_admin_submit').disabled) return;
   const { heEntity: he_entity, heMethod: he_method, heId: he_id } = he_adminForm.dataset;
   const he_submit = he_adminEl('.he_admin_submit');
   he_adminState.busy = true;
@@ -392,8 +465,15 @@ he_adminForm.addEventListener('submit', async (he_event) => {
 });
 
 he_adminForm.addEventListener('change', (he_event) => {
+  if (he_event.target.matches('.he_admin_file')) return he_adminPickPhoto(he_event.target);
   const he_select = he_event.target.closest('[data-he-preview]');
-  if (he_select) he_select.closest('.he_admin_image_field').querySelector('.he_admin_preview').src = he_adminImage(he_select.value);
+  if (!he_select) return;
+  const he_field = he_select.closest('.he_admin_image_field');
+  he_field.querySelector('.he_admin_preview').src = he_adminImage(he_select.value);
+  if (he_select.name === 'image') {
+    he_select.querySelector('[value=""]')?.remove();
+    he_field.querySelector('.he_admin_photo_hint').textContent = '已选择图片，点击保存后生效';
+  }
 });
 
 he_adminForm.addEventListener('click', (he_event) => {
@@ -411,6 +491,10 @@ he_adminForm.addEventListener('click', (he_event) => {
 });
 he_adminDialog.addEventListener('cancel', (he_event) => {
   if (he_adminState.busy) he_event.preventDefault();
+});
+he_adminDialog.addEventListener('close', () => {
+  // 关闭时释放照片预览，避免下次打开表单时保留旧的选择。
+  if (!he_adminDialog.open) he_adminEl('.he_admin_fields').replaceChildren();
 });
 
 he_adminEl('.he_admin_tbody').addEventListener('click', async (he_event) => {

@@ -68,17 +68,31 @@ const he_swap = `
   if current then
     if string.sub(current, 1, 16) ~= ARGV[1] then return 0 end
   elseif ARGV[1] ~= '' then return 0 end
+  if ARGV[3] ~= '' then redis.call('SET', KEYS[2], ARGV[3]) end
   redis.call('SET', KEYS[1], ARGV[2])
+  if ARGV[4] == '1' then redis.call('DEL', KEYS[#KEYS]) end
   return 1`;
 
-async function he_publish(he_bytes) {
+const he_imageKey = (he_name) => 'he:campus:images:' + he_name;
+
+async function he_readImage(he_name) {
+  const he_data = await he_command(['GET', he_imageKey(he_name)]);
+  return he_data === null ? null : Buffer.from(he_data, 'base64');
+}
+
+async function he_publish(he_bytes, { photo: he_photo, remove: he_remove } = {}) {
   if (he_bytes.length > 32 * 1024 * 1024) throw he_unavailable();
   const he_iv = he_crypto.randomBytes(12);
   const he_cipher = he_crypto.createCipheriv('aes-256-gcm', he_cipherKey, he_iv);
   const he_payload = Buffer.concat([he_cipher.update(he_zlib.gzipSync(he_bytes)), he_cipher.final()]);
   const he_value = Buffer.concat([he_iv, he_cipher.getAuthTag(), he_payload]).toString('base64');
   if (he_value.length > 9000000) throw he_unavailable();
-  const he_saved = await he_command(['EVAL', he_swap, '1', he_key, he_revision, he_value]);
+  // 先检查快照版本，再写新图和数据库，最后回收已无商品使用的旧图。
+  const he_keys = [he_key];
+  if (he_photo) he_keys.push(he_imageKey(he_photo.name));
+  if (he_remove) he_keys.push(he_imageKey(he_remove));
+  const he_saved = await he_command(['EVAL', he_swap, String(he_keys.length), ...he_keys,
+    he_revision, he_value, he_photo?.bytes.toString('base64') || '', he_remove ? '1' : '0']);
   if (he_saved === 0) throw Object.assign(new Error('数据已更新，请刷新后重试'), { he_status: 409 });
   if (he_saved !== 1) throw he_unavailable();
   he_revision = he_value.slice(0, 16);
@@ -97,4 +111,4 @@ async function he_reserveChat() {
   return (await he_command(['EVAL', he_script, '1', 'he:campus:chat:' + he_day, String(he_limit)])) === 1;
 }
 
-module.exports = { he_cloud, he_economy, he_restore, he_publish, he_reserveChat, he_limit };
+module.exports = { he_cloud, he_economy, he_restore, he_publish, he_readImage, he_reserveChat, he_limit };

@@ -16,22 +16,28 @@ he_test('模拟 Upstash REST 和模型响应，不连接任何云服务', async 
     SILICONFLOW_BASE_URL: 'https://example.invalid/v1', SILICONFLOW_PROXY: ''
   });
   let he_value = null;
+  const he_pictures = new Map();
   let he_offline = false;
   let he_calls = 0;
   let he_budget = 0;
   const he_fetch = global.fetch;
   he_t.mock.method(global, 'fetch', async (he_url, he_init) => {
     he_assert.equal(he_url, 'https://demo.upstash.io');
-    const [he_cmd, he_script, , he_key, he_expected, he_next] = JSON.parse(he_init.body);
+    const [he_cmd, he_script, he_count, ...he_args] = JSON.parse(he_init.body);
     if (he_offline) return new Response(null, { status: 503 });
-    if (he_cmd === 'GET') return Response.json({ result: he_value });
+    if (he_cmd === 'GET') return Response.json({ result: he_script === 'he:campus:sqlite:v1' ? he_value : he_pictures.get(he_script) ?? null });
     he_assert.equal(he_cmd, 'EVAL');
+    const he_keys = he_args.slice(0, Number(he_count));
+    const [he_key] = he_keys;
+    const [he_expected, he_next, he_picture, he_collect] = he_args.slice(Number(he_count));
     if (he_key.startsWith('he:campus:chat:')) {
       he_assert.match(he_script, /INCR/);
       return Response.json({ result: he_budget++ < Number(he_expected) ? 1 : 0 });
     }
     he_assert.match(he_script, /string.sub/);
     if ((he_value?.slice(0, 16) || '') !== he_expected) return Response.json({ result: 0 });
+    if (he_picture) he_pictures.set(he_keys[1], he_picture);
+    if (he_collect === '1') he_pictures.delete(he_keys.at(-1));
     he_value = he_next;
     return Response.json({ result: 1 });
   });
@@ -84,7 +90,7 @@ he_test('模拟 Upstash REST 和模型响应，不连接任何云服务', async 
   he_assert.equal((await he_new.he_query('SELECT shop FROM he_products WHERE id=1'))[0].shop, 'he_private_shop');
   await Promise.all(['A', 'B'].map((he_name) => he_new.he_execute(he_sql, [he_name])));
   he_assert.equal((await he_new.he_query('SELECT shop FROM he_products WHERE id=1'))[0].shop, 'B');
-  const he_user = (await he_new.he_query('SELECT * FROM he_users WHERE id=1'))[0];
+  const [he_user] = await he_new.he_query("SELECT * FROM he_users WHERE role='student' LIMIT 1");
   const he_token = require('./utils/he_credentials').he_issueToken(he_user);
   const he_server = require('./app').listen(0, '127.0.0.1');
   await he_once(he_server, 'listening');
@@ -92,6 +98,57 @@ he_test('模拟 Upstash REST 和模型响应，不连接任何云服务', async 
   const he_base = 'http://127.0.0.1:' + he_server.address().port + '/api';
   const he_status = await (await he_fetch(he_base + '/health')).json();
   he_assert.equal(he_status.data.storage, 'upstash-encrypted');
+  const [he_admin] = await he_new.he_query("SELECT * FROM he_users WHERE role='admin' LIMIT 1");
+  const he_adminToken = require('./utils/he_credentials').he_issueToken(he_admin);
+  const he_picture = 'data:image/jpeg;base64,' + require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../frontend/images/tea.jpg')).toString('base64');
+  async function he_save(he_method, he_url, he_body, he_expected = 200, he_auth = he_adminToken) {
+    const he_res = await he_fetch(he_base + '/admin/products' + he_url, {
+      method: he_method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + he_auth },
+      body: JSON.stringify(he_body)
+    });
+    const he_json = await he_res.json();
+    he_assert.equal(he_res.status, he_expected, he_json.msg);
+    return he_json.data;
+  }
+  const he_item = { title: '云端图片验证', shop: '测试店', price: 5, category_id: 1, imageData: he_picture };
+  await he_save('POST', '', he_item, 401, '');
+  await he_save('POST', '', he_item, 403, he_token);
+  for (const he_bad of ['data:image/svg+xml;base64,AAAA', 'data:image/jpeg;base64,/9j/2Q==']) {
+    await he_save('PUT', '/1', { imageData: he_bad }, 400);
+  }
+  await he_save('PUT', '/1', { imageData: 'data:image/jpeg;base64,' + 'a'.repeat(330000) }, 413);
+  await he_save('PUT', '/1', { image: '../rice.png' }, 400);
+  he_assert.equal(he_pictures.size, 0);
+  const he_created = await he_save('POST', '', he_item, 201);
+  he_assert.match(he_created.image, /^he_upload_[a-f0-9]{64}\.jpg$/);
+  const he_readPhoto = () => he_fetch(he_base.slice(0, -4) + '/images/' + he_created.image);
+  const he_imageResponse = await he_readPhoto();
+  he_assert.equal(he_imageResponse.headers.get('content-type'), 'image/jpeg');
+  he_assert.ok(require('jpeg-js').decode(Buffer.from(await he_imageResponse.arrayBuffer())).width > 0);
+  const he_reopened = he_reload();
+  he_assert.equal((await he_reopened.he_query('SELECT image FROM he_products WHERE id = ?', [he_created.id]))[0].image, he_created.image);
+  he_assert.ok((await require('./config/he_cloud').he_readImage(he_created.image)).length);
+  const he_other = await he_save('POST', '', he_item, 201);
+  he_assert.equal(he_pictures.size, 1);
+  await he_save('PUT', '/' + he_created.id, { status: 'inactive' });
+  he_assert.equal((await he_fetch(he_base + '/products/' + he_created.id)).status, 404);
+  await he_save('PUT', '/' + he_created.id, { status: 'active' });
+  he_assert.equal((await (await he_fetch(he_base + '/products/' + he_created.id)).json()).data.image, he_created.image);
+  await he_save('PUT', '/' + he_created.id, { image: 'rice.png' });
+  he_assert.equal((await he_readPhoto()).status, 200);
+  const he_replacement = 'data:image/jpeg;base64,' + require('node:fs').readFileSync(
+    require('node:path').join(__dirname, '../frontend/images/lemon.jpg')).toString('base64');
+  he_offline = true;
+  await he_save('PUT', '/' + he_other.id, { imageData: he_replacement }, 503);
+  he_offline = false;
+  he_assert.equal((await he_readPhoto()).status, 200);
+  const he_changed = await he_save('PUT', '/' + he_other.id, { imageData: he_replacement });
+  he_assert.notEqual(he_changed.image, he_created.image);
+  he_assert.equal((await he_readPhoto()).status, 404);
+  he_assert.equal(he_pictures.size, 1);
+  await he_save('DELETE', '/' + he_other.id);
+  he_assert.equal(he_pictures.size, 0);
   const he_config = await (await he_fetch(he_base + '/ai/config')).json();
   he_assert.equal(he_config.data.economy, true);
   he_assert.equal(he_config.data.dailyLimit, 2);

@@ -8,6 +8,7 @@ const { he_statuses, he_orders, he_order, he_createOrder } = require('./he_order
 const { he_hashPassword } = require('../utils/he_credentials');
 const { he_publicUser } = require('./he_user');
 const { he_check, he_text, he_integer, he_flag, he_choice } = require('../utils/he_validation');
+const { he_prepareImage, he_uploadName, he_validateImageName } = require('../utils/he_productImage');
 
 function he_money(he_value, he_name) {
   he_check(typeof he_value === 'number' && he_value >= 0 && Number.isSafeInteger(Math.round(he_value * 100))
@@ -25,7 +26,7 @@ const he_nonnegative = (he_value, he_name) => he_integer(he_value, he_name, 0);
 const he_rules = {
   categories: { name: he_text, icon: he_text, badge: he_optionalText,
     sort_order: (he_value) => he_integer(he_value, 'sort_order', Number.MIN_SAFE_INTEGER) },
-  products: { title: he_text, shop: he_text, category_id: he_integer, image: he_text,
+  products: { title: he_text, shop: he_text, category_id: he_integer, image: he_validateImageName,
     price: he_money, original_price: he_money, sales: he_nonnegative, address: he_optionalText,
     description: he_optionalText, status: (he_value) => he_choice(he_value, ['active', 'inactive'], 'status'),
     rating: (he_value) => {
@@ -68,7 +69,7 @@ async function he_fields(he_entity, he_body, he_create) {
     he_check(typeof he_body.password === 'string' && Array.from(he_body.password).length >= 6, '密码至少需要 6 个字符');
     Object.assign(he_values, await he_hashPassword(he_body.password));
   }
-  if (!he_create) he_check(Object.keys(he_values).length, '请提供可编辑的字段');
+  if (!he_create) he_check(Object.keys(he_values).length || (he_entity === 'products' && Object.hasOwn(he_body, 'imageData')), '请提供可编辑的字段');
   return he_values;
 }
 
@@ -106,12 +107,28 @@ function he_manualOrder(he_tx, he_body, he_values) {
   return he_createOrder(he_tx, he_userId, he_rows, he_values.remark ?? '', he_values.status);
 }
 
-// 实体名由路由固定，列名只来自上方规则；密码在进入同步事务前完成 scrypt。
+function he_previousImage(he_tx, he_entity, he_id) {
+  if (he_entity !== 'products' || he_id === undefined) return;
+  return he_tx.he_query('SELECT image FROM he_products WHERE id = ?', [he_id])[0]?.image;
+}
+
+function he_collectUnusedImage(he_tx, he_name) {
+  if (he_uploadName.test(he_name) && !he_tx.he_query('SELECT 1 FROM he_products WHERE image = ? LIMIT 1', [he_name]).length) {
+    he_tx.he_images.remove = he_name;
+  }
+}
+
+// 实体名由路由固定，列名只来自上方规则；密码和图片在进入同步事务前处理。
 async function he_adminSave(he_entity, he_body, he_id) {
   const he_create = he_id === undefined;
   const he_values = await he_fields(he_entity, he_body, he_create);
+  const he_photo = he_entity === 'products' && Object.hasOwn(he_body, 'imageData') ? he_prepareImage(he_body.imageData) : null;
+  if (he_photo) he_values.image = he_photo.name;
   const he_keys = Object.keys(he_values);
   return he_transaction((he_tx) => {
+    const he_previous = he_previousImage(he_tx, he_entity, he_id);
+    if (he_photo) he_tx.he_images.photo = he_photo;
+    else if (he_uploadName.test(he_values.image)) he_check(he_values.image === he_previous, '请重新上传商品图片');
     if (he_create && he_entity === 'orders') return he_manualOrder(he_tx, he_body, he_values);
     const he_table = 'he_' + he_entity;
     if (he_create) {
@@ -123,6 +140,7 @@ async function he_adminSave(he_entity, he_body, he_id) {
       he_check(he_tx.he_execute(`UPDATE ${he_table} SET ${he_set} WHERE id = ?`, [...Object.values(he_values), he_id]),
         '记录不存在', 404);
     }
+    if (he_values.image && he_previous !== he_values.image) he_collectUnusedImage(he_tx, he_previous);
     return he_present(he_entity, he_tx.he_query(`SELECT * FROM ${he_table} WHERE id = ?`, [he_id])[0]);
   });
 }
@@ -134,7 +152,9 @@ function he_adminDelete(he_entity, he_id, he_actorId) {
       he_check(!he_tx.he_query('SELECT 1 FROM he_products WHERE category_id = ? LIMIT 1', [he_id]).length,
         '该分类下仍有关联商品，请先调整商品分类');
     }
+    const he_previous = he_previousImage(he_tx, he_entity, he_id);
     he_check(he_tx.he_execute(`DELETE FROM he_${he_entity} WHERE id = ?`, [he_id]), '记录不存在', 404);
+    he_collectUnusedImage(he_tx, he_previous);
     return { id: he_id };
   });
 }

@@ -16,6 +16,8 @@ backend/.env.*
 *.db
 backend/data/*.sqlite
 backend/data/*.db
+frontend/images/he_upload_*.jpg
+frontend/images/he_upload_*.jpg.tmp
 
 # Logs & OS clutter
 *.log
