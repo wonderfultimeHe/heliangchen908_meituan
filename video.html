@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#161616">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>课程演示 · 校园探店与短视频 - 美团校园生活</title>
+  <link rel="icon" href="./images/waimai.png">
+  <link rel="stylesheet" href="./css/heliangchen.css">
+  <script src="./js/hlc908_common.js" defer></script>
+  <script src="./js/hlc908_video.js" defer></script>
+</head>
+<body>
+  <div class="hlc908_video_shell">
+    <main class="hlc908_video_stage" aria-label="校园探店与短视频">
+      <div class="hlc908_video_feed" tabindex="0" aria-label="上下滑动切换探店图文"></div>
+      <video class="hlc908_video_player" src="./media/flower.mp4" aria-label="花开短片" muted loop playsinline preload="metadata" controls hidden></video>
+
+      <header class="hlc908_video_topbar">
+        <a class="hlc908_topbar_back" href="./index.html" aria-label="返回首页">‹</a>
+        <div class="hlc908_video_tabs" role="group" aria-label="探店频道">
+          <button type="button" class="hlc908_video_tab hlc908_video_tab_active" data-channel="all" aria-pressed="true">推荐</button>
+          <button type="button" class="hlc908_video_tab" data-channel="food" aria-pressed="false">美食</button>
+          <button type="button" class="hlc908_video_tab" data-channel="drink" aria-pressed="false">饮品</button>
+          <button type="button" class="hlc908_video_tab" data-channel="clip" aria-pressed="false">短片</button>
+        </div>
+        <a class="hlc908_chip_link" href="./list.html">逛逛</a>
+      </header>
+
+      <div class="hlc908_video_reactions">
+        <button type="button" class="hlc908_reaction_btn hlc908_video_like_btn" aria-label="点赞">
+          <span>♥</span>
+          <small class="hlc908_like_text">点赞</small>
+        </button>
+        <button type="button" class="hlc908_reaction_btn hlc908_video_save_btn" aria-label="收藏">
+          <span>★</span>
+          <small class="hlc908_save_text">收藏</small>
+        </button>
+        <button type="button" class="hlc908_reaction_btn hlc908_video_share_btn" aria-label="分享">
+          <span>➦</span>
+          <small>分享</small>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <nav class="hlc908_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>

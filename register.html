@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>课程演示 · 注册账号 - 美团校园生活</title>
+  <link rel="icon" href="./images/waimai.png">
+  <link rel="stylesheet" href="./css/heliangchen.css">
+  <script src="./js/hlc908_common.js" defer></script>
+  <script src="./js/hlc908_auth.js" defer></script>
+</head>
+<body data-hlc908-page="register">
+  <div class="hlc908_auth_shell">
+    <header class="hlc908_auth_topbar">
+      <a class="hlc908_topbar_back" href="./login.html" aria-label="返回登录">‹</a>
+      <a class="hlc908_chip_link" href="./index.html">校园首页</a>
+    </header>
+
+    <section class="hlc908_auth_brand">
+      <div class="hlc908_auth_emblem">
+        <img src="./images/waimai.png" alt="美团校园注册">
+      </div>
+      <h1 class="hlc908_auth_heading">注册美团校园账号</h1>
+      <p class="hlc908_auth_sub">课程演示 · 仅展示界面，无需填写账号或密码</p>
+    </section>
+
+    <main class="hlc908_auth_card">
+      <div class="hlc908_auth_form">
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">用户名（必填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="username" value="campus_demo" type="text" disabled autocomplete="off">
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="username"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">校园昵称（必填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="nickname" value="校园体验生" type="text" disabled autocomplete="off">
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="nickname"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">登录密码（必填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="password" value="••••••••" type="text" disabled autocomplete="off">
+            
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="password"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">确认密码（必填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="confirmPassword" value="••••••••" type="text" disabled autocomplete="off">
+            
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="confirmPassword"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">手机号（选填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="phone" value="手机号（演示）" type="text" disabled autocomplete="off">
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="phone"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">邮箱（选填）</label>
+          <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="email" value="邮箱（演示）" type="text" disabled autocomplete="off">
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="email"></span>
+        </div>
+
+        <div class="hlc908_auth_group">
+          <label class="hlc908_auth_label">图形验证码（必填）</label>
+          <div class="hlc908_captcha_row">
+            <div class="hlc908_auth_input_wrap">
+            <input class="hlc908_auth_input" name="captchaCode" value="" type="text" disabled autocomplete="off">
+            </div>
+            <canvas class="hlc908_captcha_canvas" width="124" height="44" aria-label="图形验证码，点击刷新"></canvas>
+            <button type="button" class="hlc908_captcha_refresh">换一张</button>
+          </div>
+          <span class="hlc908_field_msg" data-msg-for="captchaCode"></span>
+        </div>
+
+        
+
+        <button type="button" class="hlc908_auth_submit">体验个人中心</button>
+      </div>
+
+      <div class="hlc908_auth_links">
+        <a href="./index.html">先逛逛</a>
+        <a href="./login.html">已有账号？立即登录 ›</a>
+      </div>
+    </main>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>课程演示 · 购物车 - 美团校园生活</title>
+  <link rel="icon" href="./images/waimai.png">
+  <link rel="stylesheet" href="./css/heliangchen.css">
+  <script src="./js/hlc908_common.js" defer></script>
+  <script src="./js/hlc908_cart.js" defer></script>
+</head>
+<body>
+  <div class="hlc908_mobile_shell hlc908_cart_shell">
+    <header class="hlc908_topbar">
+      <h1 class="hlc908_topbar_title">购物车</h1>
+      <a class="hlc908_cart_place" href="./index.html#place"></a>
+      <button type="button" class="hlc908_manage_btn" hidden>管理</button>
+    </header>
+    <nav class="hlc908_cart_filters" aria-label="购物车筛选">
+      <select class="hlc908_cart_filter" aria-label="商品状态">
+        <option value="all">全部</option>
+        <option value="active">在售</option>
+        <option value="inactive">失效</option>
+      </select>
+      <a href="./profile.html#favorites"><span>★</span> 收藏 ›</a>
+    </nav>
+    <section class="hlc908_coupon_bar" aria-label="校园神券">
+      <img src="./images/hlc908_gift_color.svg" alt="">
+      <div class="hlc908_coupon_text">
+        <strong>免费领<span>校园神券</span></strong>
+        <small>软件园校区专享 · 每个账号限领一次</small>
+      </div>
+      <button type="button" class="hlc908_coupon_btn">立即领取</button>
+    </section>
+
+    <main class="hlc908_cart_main" aria-label="购物车商品列表"></main>
+
+    <section class="hlc908_cart_suggestions" hidden>
+      <h2>同学都在买</h2>
+      <div class="hlc908_list_stack"></div>
+    </section>
+  </div>
+
+  <div class="hlc908_checkout_bar" hidden>
+    <button type="button" class="hlc908_select_all_btn">
+      <span class="hlc908_cart_check hlc908_all_check" aria-hidden="true">✓</span>
+      <span>全选</span>
+    </button>
+    <button type="button" class="hlc908_checkout_total" aria-label="查看选中商品明细">
+      合计 <strong class="hlc908_price_now hlc908_total_price">¥0</strong>
+      <small class="hlc908_cart_saving"></small>
+    </button>
+    <button type="button" class="hlc908_primary_btn hlc908_checkout_submit">提交订单</button>
+  </div>
+
+  <nav class="hlc908_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>

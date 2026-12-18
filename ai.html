@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>课程演示 · 小团 - 美团校园生活</title>
+  <link rel="icon" href="./images/waimai.png">
+  <link rel="stylesheet" href="./css/heliangchen.css">
+  <script src="./js/hlc908_common.js" defer></script>
+  <script src="./js/hlc908_markdown.js" defer></script>
+  <script src="./js/hlc908_ai.js" defer></script>
+</head>
+<body>
+  <div class="hlc908_ai_shell">
+    <header class="hlc908_ai_header">
+      <a class="hlc908_icon_link" href="./index.html" aria-label="返回首页"><img src="./images/hlc908_back.svg" alt=""></a>
+      <h1 class="hlc908_ai_brand"><img src="./images/xiaotuan.png" width="26" height="26" alt="">小团 · 本地演示</h1>
+      <button class="hlc908_icon_link hlc908_ai_menu" type="button" aria-label="历史对话与模型设置"><img src="./images/hlc908_menu.svg" alt=""></button>
+    </header>
+
+    <div class="hlc908_ai_mode_tabs hlc908_sort_bar" role="tablist" aria-label="小团服务">
+      <button type="button" class="hlc908_ai_mode_tab hlc908_sort_chip hlc908_sort_active" role="tab" aria-selected="true" data-mode="chat">问小团</button>
+      <button type="button" class="hlc908_ai_mode_tab hlc908_sort_chip" role="tab" aria-selected="false" data-mode="rag">校园知识库</button>
+      <button type="button" class="hlc908_ai_mode_tab hlc908_sort_chip" role="tab" aria-selected="false" data-mode="review">评价分析</button>
+    </div>
+
+    <dialog class="hlc908_modal_backdrop hlc908_ai_settings" aria-label="对话与设置">
+      <div class="hlc908_modal_box">
+        <div class="hlc908_modal_head">
+          <h2 class="hlc908_modal_title">对话与设置</h2>
+          <button type="button" class="hlc908_modal_close" aria-label="关闭设置">×</button>
+        </div>
+        <label class="hlc908_ai_field">历史对话
+          <select class="hlc908_select hlc908_session_select" aria-label="选择历史会话"></select>
+        </label>
+        <div class="hlc908_session_bar">
+          <button type="button" class="hlc908_primary_btn hlc908_new_session_btn">新对话</button>
+          <button type="button" class="hlc908_secondary_btn hlc908_rename_session_btn">改名</button>
+          <button type="button" class="hlc908_secondary_btn hlc908_export_chat_btn">导出</button>
+          <button type="button" class="hlc908_secondary_btn hlc908_del_session_btn">删除</button>
+        </div>
+        <div class="hlc908_session_summary" hidden></div>
+        <div class="hlc908_ai_controls_bar">
+          <label class="hlc908_ai_field">平台
+            <select class="hlc908_select hlc908_provider_select" aria-label="选择大模型平台"></select>
+          </label>
+          <label class="hlc908_ai_field">模型
+            <select class="hlc908_select hlc908_model_select" aria-label="选择模型"></select>
+          </label>
+        </div>
+        <span class="hlc908_key_pill">正在读取配置…</span>
+        <span class="hlc908_ai_usage"></span>
+      </div>
+    </dialog>
+
+    <section class="hlc908_ai_panel hlc908_chat_panel hlc908_ai_panel_active" data-panel="chat" aria-label="小团智能对话">
+      <div class="hlc908_persona_row">
+        <button type="button" class="hlc908_sort_chip hlc908_sort_active" data-persona="assistant">校园助手</button>
+        <button type="button" class="hlc908_sort_chip" data-persona="support">在线客服</button>
+        <button type="button" class="hlc908_sort_chip hlc908_once_cloud" aria-pressed="false" hidden>单次云端</button>
+      </div>
+
+      <div class="hlc908_chat_intro">
+        <h2 class="hlc908_greeting">嗨，我能帮你做点什么？</h2>
+        <div class="hlc908_quick_prompts"></div>
+      </div>
+      <div class="hlc908_chat_log" role="log" aria-label="对话记录"></div>
+      <div class="hlc908_chat_feedback">
+        <span class="hlc908_ai_status_line hlc908_chat_status" role="status"></span>
+        <button type="button" class="hlc908_chat_reset" hidden>＋ 新对话</button>
+      </div>
+      <form class="hlc908_ai_composer hlc908_chat_form">
+        <textarea class="hlc908_textarea hlc908_chat_input" rows="1" maxlength="4000" required placeholder="问问小团…" aria-label="向小团提问" enterkeyhint="send"></textarea>
+        <button type="button" class="hlc908_secondary_btn hlc908_cancel_chat_btn" hidden>停止</button>
+        <button type="submit" class="hlc908_primary_btn hlc908_send_chat_btn">发送</button>
+      </form>
+    </section>
+
+    <!-- 面板 2：校园服务知识库（RAG） -->
+    <section class="hlc908_ai_panel" data-panel="rag" aria-label="知识库问答">
+      
+
+      <div class="hlc908_review_card">
+        <strong class="hlc908_ai_heading">知识库文档列表</strong>
+        <div class="hlc908_doc_list"></div>
+      </div>
+
+      <form class="hlc908_ai_composer hlc908_rag_form">
+        <strong class="hlc908_ai_heading">基于知识库提问（带出处引用）</strong>
+        <div class="hlc908_suggestions">
+          <button type="button" class="hlc908_history_chip" data-rag-q="食堂取餐区几点关门？">食堂营业时间</button>
+          <button type="button" class="hlc908_history_chip" data-rag-q="奶茶送到宿舍洒了怎么退款？">包装洒漏售后</button>
+          <button type="button" class="hlc908_history_chip" data-rag-q="外卖配送覆盖哪些教学楼和宿舍门？">配送覆盖范围</button>
+        </div>
+        <textarea class="hlc908_textarea hlc908_rag_input" rows="2" maxlength="2000" required placeholder="输入关于校园食堂、配送、售后或神券规则的问题..."></textarea>
+        <div class="hlc908_ai_actions_row">
+          <span class="hlc908_ai_status_line hlc908_rag_status" role="status"></span>
+          <button type="submit" class="hlc908_primary_btn hlc908_rag_submit_btn">检索并作答</button>
+        </div>
+      </form>
+
+      <div class="hlc908_review_card hlc908_rag_answer_box" hidden>
+        <strong class="hlc908_ai_heading">AI 知识库回答</strong>
+        <div class="hlc908_rag_answer_body"></div>
+        <strong class="hlc908_sources_label">引用来源片段（点击回答中 [1][2] 可定位高亮）</strong>
+        <div class="hlc908_rag_sources"></div>
+      </div>
+    </section>
+
+    <!-- 面板 3：商业评论结构化分析（Harness Engineering） -->
+    <section class="hlc908_ai_panel" data-panel="review" aria-label="评论情感结构化分析">
+      <form class="hlc908_review_card hlc908_review_form">
+        <strong class="hlc908_ai_heading">这条评价说了什么？</strong>
+        <div class="hlc908_suggestions">
+          <button type="button" class="hlc908_history_chip" data-rev-sample="锅包肉送到宿舍还是脆的，分量很足，就是米饭稍微硬了点。">混合评价示例</button>
+          <button type="button" class="hlc908_history_chip" data-rev-sample="蜜雪冰城冰鲜柠檬水超解渴，软件园自取点出餐很快，4块钱太划算！">好评示例</button>
+          <button type="button" class="hlc908_history_chip" data-rev-sample="一般般吧，说不上好也说不上差。">模糊待复核示例</button>
+          <button type="button" class="hlc908_history_chip hlc908_pull_real_comment">拉取库内真实评价</button>
+        </div>
+        <textarea class="hlc908_textarea hlc908_review_input" rows="3" maxlength="2000" required placeholder="粘贴一条评价，看看口味、价格和服务反馈"></textarea>
+        <div class="hlc908_ai_actions_row">
+          <span class="hlc908_ai_status_line hlc908_review_status" role="status"></span>
+          <button type="submit" class="hlc908_primary_btn hlc908_review_submit_btn">结构化分析</button>
+        </div>
+      </form>
+
+      <div class="hlc908_review_card hlc908_review_result_box" hidden></div>
+
+      <div class="hlc908_review_card">
+        <strong class="hlc908_ai_heading">最近分析</strong>
+        <div class="hlc908_review_runs"></div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="hlc908_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>

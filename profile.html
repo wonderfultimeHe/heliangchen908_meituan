@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#fffbee">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'none'; form-action 'none'; base-uri 'none'">
+  <title>课程演示 · 个人中心 - 美团校园生活</title>
+  <link rel="icon" href="./images/waimai.png">
+  <link rel="stylesheet" href="./css/heliangchen.css">
+  <script src="./js/hlc908_common.js" defer></script>
+  <script src="./js/hlc908_profile.js" defer></script>
+</head>
+<body>
+  <div class="hlc908_mobile_shell hlc908_profile_shell">
+    <main class="hlc908_profile_dashboard" aria-label="我的">
+      <header class="hlc908_user_hero">
+        <a class="hlc908_profile_identity" href="#settings">
+          <img class="hlc908_avatar_circle" src="./images/kangaroo.png" alt="">
+          <div class="hlc908_user_meta">
+            <h1 class="hlc908_user_name">登录 / 注册</h1>
+            <span class="hlc908_user_sub">查看校园会员权益 ›</span>
+          </div>
+        </a>
+        <a class="hlc908_user_tool" href="./ai.html?persona=support"><img src="./images/hlc908_headset.svg" alt="">客服</a>
+        <a class="hlc908_user_tool" href="#settings"><img src="./images/hlc908_settings.svg" alt="">设置</a>
+      </header>
+
+      <section class="hlc908_vip_card" aria-label="校园会员与神券">
+        <a class="hlc908_vip_corner" href="#member">会员中心 ›<small>查看会员权益</small></a>
+        <div class="hlc908_vip_title">
+          <img src="./images/hlc908_member.svg" alt="">黄金会员
+          <span class="hlc908_vip_stars" aria-hidden="true">★★<span>★★★</span></span>
+        </div>
+        <p class="hlc908_vip_caption">软件园校区专享</p>
+        <div class="hlc908_vip_benefits">
+          <a href="#surprise"><img src="./images/hlc908_bubbletea.svg" alt="">惊喜多选1 ›</a>
+          <a href="#coupon"><img src="./images/hlc908_coin_color.svg" alt="">会员神券包 ›</a>
+          <a href="#hotel"><img src="./images/hlc908_clock_color.svg" alt="">延迟退房 ›</a>
+        </div>
+        <div class="hlc908_vip_strip">
+          <div class="hlc908_vip_picks"></div>
+          <div class="hlc908_vip_claim">校园神券<button type="button" class="hlc908_profile_coupon_btn" disabled>一键领取</button></div>
+        </div>
+      </section>
+
+      <div class="hlc908_admin_slot"></div>
+      <nav class="hlc908_profile_block hlc908_profile_grid" aria-label="常用服务">
+        <a data-tab="favorites" href="#favorites"><img src="./images/hlc908_star.svg" alt="">收藏</a>
+        <a data-tab="history" href="#history"><img src="./images/hlc908_history.svg" alt="">浏览记录</a>
+        <a href="#coupon"><img src="./images/hlc908_wallet.svg" alt="">红包卡券</a>
+        <a href="#coins"><img src="./images/hlc908_coin.svg" alt="">美团币</a>
+      </nav>
+
+      <section class="hlc908_profile_block">
+        <h2>订单</h2>
+        <div class="hlc908_profile_grid">
+          <a data-tab="orders" href="#orders"><img src="./images/hlc908_orders.svg" alt="">全部订单</a>
+          <a href="#paid"><img src="./images/hlc908_clock.svg" alt="">待收货/使用</a>
+          <a href="#reviews"><img src="./images/hlc908_chat.svg" alt="">待评价</a>
+          <a href="#aftersale"><img src="./images/hlc908_refund.svg" alt="">退款售后</a>
+        </div>
+      </section>
+
+      <section class="hlc908_profile_block">
+        <h2>钱包<a href="#wallet">进入钱包 ›</a></h2>
+        <div class="hlc908_profile_grid hlc908_wallet_grid">
+          <a href="#wallet"><strong>***</strong>累计消费<small>查看明细</small></a>
+          <a href="#settings"><strong class="hlc908_account_status">—</strong>个人资料<small>查看账号</small></a>
+          <a href="#pending"><strong class="hlc908_pending_total">—</strong>待支付<small>待付订单</small></a>
+          <a href="#wallet"><strong class="hlc908_last_bill">—</strong>我的账单<small>最近支付</small></a>
+        </div>
+      </section>
+
+      <nav class="hlc908_profile_block hlc908_profile_grid hlc908_tool_grid" aria-label="校园工具">
+        <a href="#invoice"><img src="./images/hlc908_receipt.svg" alt="">开发票</a>
+        <a href="#reviews"><img src="./images/hlc908_chat.svg" alt="">小美评审团</a>
+        <button type="button" data-tool="charity"><img src="./images/hlc908_heart.svg" alt="">我的公益</button>
+        <button type="button" data-tool="join"><img src="./images/hlc908_handshake.svg" alt="">入驻美团</button>
+        <button type="button" data-tool="merchant"><img src="./images/hlc908_store.svg" alt="">添加商户</button>
+        <button type="button" data-tool="jobs"><img src="./images/hlc908_person.svg" alt="">工作兼职</button>
+        <button type="button" data-tool="carbon"><img src="./images/hlc908_leaf.svg" alt="">我的碳账户</button>
+        <a href="#tools"><img src="./images/hlc908_grid.svg" alt="">更多工具</a>
+      </nav>
+
+      <section class="hlc908_profile_block hlc908_survey" aria-label="服务入口体验">
+        <button class="hlc908_survey_close" type="button" aria-label="关闭问卷">×</button>
+        <h2>您觉得在本页面查找想要的服务入口容易吗？</h2>
+        <div class="hlc908_survey_scores"></div>
+        <p class="hlc908_survey_result" role="status"></p>
+      </section>
+
+      <section class="hlc908_feed_grid" aria-label="人气推荐"></section>
+    </main>
+    <section class="hlc908_profile_detail" hidden>
+      <header class="hlc908_topbar">
+        <a href="./profile.html" class="hlc908_topbar_back" aria-label="返回我的">‹</a>
+        <h2 class="hlc908_topbar_title"></h2>
+      </header>
+      <div class="hlc908_profile_panel"></div>
+    </section>
+  </div>
+
+  <nav class="hlc908_bottom_nav" aria-label="底部主导航"></nav>
+</body>
+</html>
